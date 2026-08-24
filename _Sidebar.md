@@ -15,6 +15,3 @@
 - [[스프린트 백로그|Sprint‐Backlog]]
 
 </details>
-
-- [[리뷰 템플릿|Review‐Template]]
-- [[회고 템플릿|Retrospective‐Template]]
