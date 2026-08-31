@@ -42,7 +42,6 @@
 25년 8월 사용자수 사용자수 105115명
 2024년 기준 공식 틴더 블로그 기준 오후 9~10시피크 타임. 발렌타인 데이 직전 매칭수 10프로 증가. 좋아요 3천만건 증가→ 전체 17%증가 .
 25년 8월 기준 일 평균 사용시간  12분 ~13.5분 사용
-<img width="1672" height="980" alt="image" src="https://github.com/user-attachments/assets/0a42b265-a35b-48d0-9119-8ff5de1c0d44" />
 
 <br>
 <br>
@@ -52,9 +51,6 @@
 25년 8월  사용자수 77482명
 인당 사용 월 평균 시간 2시간 20분~40분
 25년 8월 기준 일 평균 사용 시간  : 8.9~12.55분
-<img width="1650" height="1002" alt="image" src="https://github.com/user-attachments/assets/a6901eba-aff2-44c5-8bee-b73630810750" />
-<img width="1662" height="970" alt="image" src="https://github.com/user-attachments/assets/25384473-093b-4b0e-8272-cefc65660a9b" />
-
 - 스타트업 초기 아는 선후배 500명에게 연락해 사용자 확보
 - ** 큐피스트(글램 회사) ** 1인당 일평균 앱 실행 횟수 : 6.08회 (여성 하루 평균 6.33회, 남성 5.84회 접속)
 
@@ -127,9 +123,14 @@
 
 
 <br />
+### 1-5 장애 허용 수준
 
 
 
+
+
+
+### 1-6 예상 인프라 비용
 
 <br />
 
