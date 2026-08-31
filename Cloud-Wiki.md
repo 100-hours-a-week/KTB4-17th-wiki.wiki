@@ -36,15 +36,18 @@
 사용 연령대 : 25-44세가 데이팅 앱의 83~95%임. 
 대부분은 직장인이기 때문에 피크 타임 평일 9-6시 제외. 
 <img width="1450" height="970" alt="image" src="https://github.com/user-attachments/assets/4c0cc451-b63c-4662-a6d4-8515359c0bf4" />
-
+<br>
+<br>
 **틴더** 
 25년 8월 사용자수 사용자수 105115명
 2024년 기준 공식 틴더 블로그 기준 오후 9~10시피크 타임. 발렌타인 데이 직전 매칭수 10프로 증가. 좋아요 3천만건 증가→ 전체 17%증가 .
 25년 8월 기준 일 평균 사용시간  12분 ~13.5분 사용
 <img width="1672" height="980" alt="image" src="https://github.com/user-attachments/assets/0a42b265-a35b-48d0-9119-8ff5de1c0d44" />
 
+<br>
+<br>
 
-**글램** 
+**글램**  
 22년도 DAU 글램 : 8만 6849명
 25년 8월  사용자수 77482명
 인당 사용 월 평균 시간 2시간 20분~40분
@@ -63,7 +66,7 @@
 - https://www.epnc.co.kr/news/articleView.html?idxno=220107
 
 
-
+---
 ### 2.예상 Peak Traffic 
 
 - peak time의 20~22시 사용자 45%가 동시 접속기준 
@@ -84,6 +87,7 @@
 - https://in.tinderpressroom.com/2024-02-08-Tinder-Reveals-That-Romance-is-Far-From-Dead
 
 <br />
+---
 ### 1-2 배포빈도 
 
 ** DORA ** 
