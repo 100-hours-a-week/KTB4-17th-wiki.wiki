@@ -67,7 +67,7 @@
 
 
 ---
-### 2.예상 Peak Traffic 
+### 1-2.예상 Peak Traffic 
 
 - peak time의 20~22시 사용자 45%가 동시 접속기준 
 - 피크 계수 = 피크 시간대 사용자 동시 접속율 * 24시간/1인당 하루 사용시간= 0.45 * 24/2=5.4 
@@ -87,8 +87,8 @@
 - https://in.tinderpressroom.com/2024-02-08-Tinder-Reveals-That-Romance-is-Far-From-Dead
 
 <br />
----
-### 1-2 배포빈도  
+
+### 1-3 배포빈도  
 
 ** DORA ** 
 
@@ -120,6 +120,9 @@
 
 
 <br />
+### 1-4 서버 구성요소
+
+
 
 
 
