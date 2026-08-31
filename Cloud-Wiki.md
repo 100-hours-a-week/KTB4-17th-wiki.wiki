@@ -32,7 +32,7 @@
 - 1일 평균 RPS =  DAU *1인당 평균 접속수 * api요청 총 횟수 / 86400 = 870*6.08*50/86400=3.06 
  
 
-
+[시장조사]
 사용 연령대 : 25-44세가 데이팅 앱의 83~95%임. 
 대부분은 직장인이기 때문에 피크 타임 평일 9-6시 제외. 
 <img width="1450" height="970" alt="image" src="https://github.com/user-attachments/assets/4c0cc451-b63c-4662-a6d4-8515359c0bf4" />
