@@ -23,11 +23,21 @@
 
 
 ### 1. 예상 사용자수 
-사용 연령대 : 25~44세가 데이팅 앱의 83~95%임. 
+
+
+- 글램의 DAU user 1% 벤치마킹  : 87000명/100 = 870명
+- mau : 870명, DAU : 870명
+- 1인당 일평균 앱 실행 횟수 : 6.08회
+- 1인당 하루 사용시간 8~12분
+- 1일 평균 RPS =  DAU *1인당 평균 접속수 * api요청 총 횟수 / 86400 = 870*6.08*50/86400=3.06 
+ 
+
+
+사용 연령대 : 25-44세가 데이팅 앱의 83~95%임. 
 대부분은 직장인이기 때문에 피크 타임 평일 9-6시 제외. 
 <img width="1450" height="970" alt="image" src="https://github.com/user-attachments/assets/4c0cc451-b63c-4662-a6d4-8515359c0bf4" />
 
-틴더 
+**틴더** 
 25년 8월 사용자수 사용자수 105115명
 2024년 기준 공식 틴더 블로그 기준 오후 9~10시피크 타임. 발렌타인 데이 직전 매칭수 10프로 증가. 좋아요 3천만건 증가→ 전체 17%증가 .
 25년 8월 기준 일 평균 사용시간  12분 ~13.5분 사용
@@ -35,7 +45,7 @@
 
 
 **글램** 
-
+22년도 DAU 글램 : 8만 6849명
 25년 8월  사용자수 77482명
 인당 사용 월 평균 시간 2시간 20분~40분
 25년 8월 기준 일 평균 사용 시간  : 8.9~12.55분
@@ -43,19 +53,35 @@
 <img width="1662" height="970" alt="image" src="https://github.com/user-attachments/assets/25384473-093b-4b0e-8272-cefc65660a9b" />
 
 - 스타트업 초기 아는 선후배 500명에게 연락해 사용자 확보
+- **글램 회사 = 큐피스트** 1인당 일평균 앱 실행 횟수 : 6.08회 (여성 하루 평균 6.33회, 남성 5.84회 접속)
 
 
 
 출처: 
-- https://in.tinderpressroom.com/2024-02-08-Tinder-Reveals-That-Romance-is-Far-From-Dead
 - https://www.mobileindex.com/product-info?pkg=com.tinder&route=app-detail%2Fusage-info%2Fusage-analysis&
+- https://www.cupist.com/199f4819-4caa-801c-80e5-e2f8f912ea06
+- https://www.epnc.co.kr/news/articleView.html?idxno=220107
 
 
 
 ### 2.예상 Peak Traffic 
 
+- peak time의 20~22시 사용자 45%가 동시 접속기준 
+- 피크 계수 = 피크 시간대 사용자 동시 접속율 * 24시간/1인당 하루 사용시간= 0.45 * 24/2=5.4 
+- 피크 RPS = 평균 RPS * 피크 계수 =3.06 * 5.4
 
 
+**kleo라는 데이팅 어플 공식 블로그**
+피크 오후 8~10시 (일일 이용자 45%)
+1월 2주 동안 활성 사용자수 150%증가
+
+**2024년 기준 공식 틴더 블로그** 
+오후 9~10시피크 타임. 발렌타인 데이 직전 매칭수 10프로 증가. 좋아요 3천만건 증가→ 전체 17%증가.
+
+
+출처: 
+- https://kleo.dating/blog/best-time-to-swipe-on-dating-apps-breakdown-by-day-and-hour
+- https://in.tinderpressroom.com/2024-02-08-Tinder-Reveals-That-Romance-is-Far-From-Dead
 
 <br />
 
