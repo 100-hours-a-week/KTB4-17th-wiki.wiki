@@ -1213,18 +1213,6 @@ interface CompatReport {
 <sub>[↑ 목차로](#목차)</sub>
 
 
-### 서비스 아키텍처 전체
-<img width="700" alt="image" src="https://github.com/user-attachments/assets/b9986b16-0bb8-412d-a3df-8c2afb0b2612" />
-
-- `업무 데이터`에서 AI 추론 서버로 X → 무상태 설계(들어온 요청만 처리, 기억X)
-- `규칙 모듈`에서 궁합 채점과 간지 계산 모델 호출 X 계산
-- 객체 저장소 → 사진/대화 파일은 서명 URL로 전달
-
-### AI 추론 서버 내부 모듈 구성
-<img width="1100" alt="image" src="https://github.com/user-attachments/assets/cda2c4e6-3cd9-43d8-8a13-09acf4fad82d" />
-
-
-
 ## 모델 추론 성능 최적화
 
 ### 1. 성능 목표
@@ -1256,10 +1244,17 @@ interface CompatReport {
 
 ## 서비스 아키텍처 모듈화
 
-### 1. 아키텍처 구성도
-> 아키텍처 이미지 또는 링크 삽입
+### 1. 서비스 아키텍처 구성도
+<img width="700" alt="image" src="https://github.com/user-attachments/assets/b9986b16-0bb8-412d-a3df-8c2afb0b2612" />
 
-### 2. 모듈 구조
+- `업무 데이터`에서 AI 추론 서버로 X → 무상태 설계(들어온 요청만 처리, 기억X)
+- `규칙 모듈`에서 궁합 채점과 간지 계산 모델 호출 X 계산
+- 객체 저장소 → 사진/대화 파일은 서명 URL로 전달
+
+### 2. AI 추론 서버 내부 모듈 구성
+<img width="1100" alt="image" src="https://github.com/user-attachments/assets/cda2c4e6-3cd9-43d8-8a13-09acf4fad82d" />
+
+모듈 구조
 | 모듈 | 역할 | 의존 관계 | 비고 |
 |------|------|------|------|
 | `src/data` |  |  |  |
