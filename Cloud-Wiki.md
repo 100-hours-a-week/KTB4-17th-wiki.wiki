@@ -92,7 +92,7 @@
 ```
 
 <details>
-<summary><b>기능별 api 읽기/쓰기 횟수</b></summary>
+<summary><b>기능별 예상 api 읽기/쓰기 횟수 비율 읽기:쓰기 =7:3 </b></summary>
 
 | 기능 | 읽기 | 쓰기 |
 |---|---:|---:|
