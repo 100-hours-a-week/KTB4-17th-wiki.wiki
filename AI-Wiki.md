@@ -134,7 +134,6 @@ deploy |
 <br />
 
 ## 모델 API 설계
-
 <h2>3. 설계 전제</h2>
 <p>AI 서버는 <strong>무상태</strong>다. <code>userId</code>·<code>sessionId</code>는 로그·추적용이고 그 값으로 DB를 조회하지 않는다.</p>
 
