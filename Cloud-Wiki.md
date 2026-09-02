@@ -32,7 +32,8 @@
 
 >예상 DAU :**1775명** 
 >예상 MAU :**2795명** 
->예상 RPS :**6.245**
+>예상 평균 RPS :**6.2**
+>예상 피트 RPS :**33.7**
 
 >v1기능 : 1:1채팅 (사람-사람),내 페르소나 대화 (ai-ai),연습 대화 (ai-사람),알림,카카오톡 소셜로그인,마이페이지
 
@@ -278,13 +279,17 @@
 
 <!-- 작성 예정 -->
 
-***CDN:cloudfront 예상 비용 : 20550 ***
-- S3에서 CDN으로 가져오는 요금 : 없음
-- CDN에서 외부로 나갈떄 요금 : 15달러(20550원)
-    - 한달전송량 :3MB*1775명*31장*30일=5TB
-    - pro의  요금이 1.5달러이고 50TB라는 전송량이 있기 때문에  5TB기준으로  별도의 과금은 되지 않음.
+<details>
+<summary><b>CDN:cloudfront 예상 비용 : 20550</b></summary>
+
+* S3에서 CDN으로 가져오는 요금 : 없음
+* CDN에서 외부로 나갈떄 요금 : 15달러(20550원)
+   * 한달전송량 :3MB1775명31장*30일=5TB
+   * pro의 요금이 1.5달러이고 50TB라는 전송량이 있기 때문에 5TB기준으로 별도의 과금은 되지 않음.
 
 출처 : https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html?refid=6a2236c1-f996-415b-917a-ddc149c871f1#usage-allowance
+
+</details>
 
 ---
 
