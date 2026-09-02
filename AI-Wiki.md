@@ -135,32 +135,112 @@ deploy |
 
 ## 모델 API 설계
 
-### 1. 엔드포인트 목록
-| Method | Endpoint | 설명 | 인증 | 비고 |
-|------|------|------|------|------|
-|  |  |  |  |  |
+<h2>3. 설계 전제</h2>
+<p>AI 서버는 <strong>무상태</strong>다. <code>userId</code>·<code>sessionId</code>는 로그·추적용이고 그 값으로 DB를 조회하지 않는다.</p>
 
-### 2. 요청 / 응답 규격
-> 요청 파라미터, 응답 스키마, 스트리밍 여부 작성
+항목 | 규칙
+-- | --
+인증 | 서비스 간 인증(mTLS 또는 X-Service-Token). 회원 토큰을 받지 않는다
+컨텍스트 | 페르소나·대화 내역·특성 사전을 매 요청 본문에 실어 보낸다
+저장 | AI 서버는 저장하지 않는다. 결과를 반환하고 끝, 저장은 백엔드
+쿼터·과금 | 백엔드 전담
+사용자 문구 | 백엔드가 만든다. AI는 코드와 개발자용 영문 메시지만 반환
+알림·푸시 | 백엔드 발송
 
-<pre><code>// Request
 
-// Response
+<h4>채점 — <code>POST /face/compatibility</code> · <code>POST /saju/compatibility</code></h4>
+<p>목록 화면용이다. <strong>부록 A의 표에서 점수를 꺼내므로 LLM을 쓰지 않는다.</strong></p>
+<pre><code class="language-tsx">// 관상
+interface FaceCompatRequest {
+  me: { userId: string; element: Element; elementScores: Record&lt;Element, number&gt; };
+  candidates: { userId: string; element: Element; elementScores: Record&lt;Element, number&gt; }[];  // 최대 50
+}
 
+// 사주
+interface SajuCompatRequest {
+  me: { userId: string; dayPillarName: string; dayMaster: string; fiveElements: ElementBalance };
+  candidates: { userId: string; dayPillarName: string; dayMaster: string; fiveElements: ElementBalance }[];
+}
+
+interface CompatResponse {
+  scores: {
+    userId: string;
+    score: number;                  // 0~100
+    relation: &quot;GENERATED_BY&quot; | &quot;GENERATING&quot; | &quot;SAME&quot; | &quot;CONTROLLING&quot; | &quot;CONTROLLED_BY&quot;;
+    reason: string;                 // 카드용 한 줄, 최대 40자
+    complementBonus: number;        // 오행 보완 가산, -5 ~ +10
+  }[];
+  method: &quot;RULE_TABLE&quot;;
+  meta: { latencyMs: number; tableVersion: string };
+}
 </code></pre>
+<pre><code class="language-json">// Request
+{
+  &quot;me&quot;: { &quot;userId&quot;: &quot;usr_01HZQC&quot;, &quot;element&quot;: &quot;WOOD&quot;,
+          &quot;elementScores&quot;: { &quot;WOOD&quot;: 41, &quot;FIRE&quot;: 12, &quot;EARTH&quot;: 18, &quot;METAL&quot;: 21, &quot;WATER&quot;: 8 } },
+  &quot;candidates&quot;: [
+    { &quot;userId&quot;: &quot;usr_01HZQQ&quot;, &quot;element&quot;: &quot;FIRE&quot;,
+      &quot;elementScores&quot;: { &quot;WOOD&quot;: 14, &quot;FIRE&quot;: 46, &quot;EARTH&quot;: 20, &quot;METAL&quot;: 12, &quot;WATER&quot;: 8 } },
+    { &quot;userId&quot;: &quot;usr_01HZQS&quot;, &quot;element&quot;: &quot;METAL&quot;,
+      &quot;elementScores&quot;: { &quot;WOOD&quot;: 9, &quot;FIRE&quot;: 11, &quot;EARTH&quot;: 22, &quot;METAL&quot;: 48, &quot;WATER&quot;: 10 } }
+  ]
+}
 
-### 3. 인증 흐름
-> 인증 방식 및 흐름도 또는 설명 삽입
+// Response 200
+{
+  &quot;scores&quot;: [
+    { &quot;userId&quot;: &quot;usr_01HZQQ&quot;, &quot;score&quot;: 85, &quot;relation&quot;: &quot;GENERATING&quot;, &quot;complementBonus&quot;: 0,
+      &quot;reason&quot;: &quot;목이 화를 살리는 조합이라 서로를 끌어줘요&quot; },
+    { &quot;userId&quot;: &quot;usr_01HZQS&quot;, &quot;score&quot;: 55, &quot;relation&quot;: &quot;CONTROLLED_BY&quot;, &quot;complementBonus&quot;: 10,
+      &quot;reason&quot;: &quot;부딪힐 수 있지만 부족한 금을 채워주는 상대예요&quot; }
+  ],
+  &quot;method&quot;: &quot;RULE_TABLE&quot;,
+  &quot;meta&quot;: { &quot;latencyMs&quot;: 42, &quot;tableVersion&quot;: &quot;wuxing@1.0&quot; }
+}
+</code></pre>
+<p><strong>정렬·차단 제외·페이지네이션은 백엔드가 한다.</strong> AI는 점수만 매긴다.</p>
+<h4>리포트 — <code>POST /face/compatibility/report</code> · <code>POST /saju/compatibility/report</code></h4>
+<pre><code class="language-tsx">interface FaceCompatReportRequest {
+  me:      { userId: string; nickname: string; interpretation: FaceInterpretation };
+  partner: { userId: string; nickname: string; interpretation: FaceInterpretation };
+  precomputed?: { score: number; relation: string };   // 채점 결과 재사용
+}
 
-### 4. 에러 코드 정의
-| 코드 | 상황 | 응답 메시지 | 처리 방안 |
-|------|------|------|------|
-|  |  |  |  |
+interface SajuCompatReportRequest {
+  me:      { userId: string; nickname: string; pillars: SajuPillars; fiveElements: ElementBalance };
+  partner: { userId: string; nickname: string; pillars: SajuPillars; fiveElements: ElementBalance };
+  precomputed?: { score: number; relation: string };
+}
 
-### 5. 입력 검증 및 예외 정책
-> 입력 길이/형식 제한, 타임아웃, 재시도, 폴백 정책 작성
-
-<br />
+// Job.result — 공통
+interface CompatReport {
+  score: number;
+  headline: string;                 // 최대 30자
+  paragraphs: { kind: &quot;BASIS&quot; | &quot;CHEMISTRY&quot; | &quot;CAUTION&quot;; text: string }[];  // 정확히 3개
+  totalLength: number;              // 500~1000자
+  disclosure: { chip: &quot;AI 생성&quot;; text: string };
+  scoreBasisExposed: false;
+  meta: { runId: string; cached: boolean; cacheKeyVersion: string };
+}
+</code></pre>
+<pre><code class="language-json">// Job.result (본문 축약)
+{
+  &quot;score&quot;: 85,
+  &quot;headline&quot;: &quot;서로의 속도를 채워주는 조합이에요&quot;,
+  &quot;paragraphs&quot;: [
+    { &quot;kind&quot;: &quot;BASIS&quot;,     &quot;text&quot;: &quot;두 분은 목(木)과 화(火)로 이어지는 상생 관계입니다. ...&quot; },
+    { &quot;kind&quot;: &quot;CHEMISTRY&quot;, &quot;text&quot;: &quot;한 분은 생각을 정리한 뒤 말하고, 다른 한 분은 ...&quot; },
+    { &quot;kind&quot;: &quot;CAUTION&quot;,   &quot;text&quot;: &quot;다만 속도 차이가 오래 이어지면 한쪽이 지칠 수 있습니다. ...&quot; }
+  ],
+  &quot;totalLength&quot;: 742,
+  &quot;disclosure&quot;: { &quot;chip&quot;: &quot;AI 생성&quot;, &quot;text&quot;: &quot;AI가 만든 해석이에요. 재미로 봐주세요.&quot; },
+  &quot;scoreBasisExposed&quot;: false,
+  &quot;meta&quot;: { &quot;runId&quot;: &quot;run_01HZR9&quot;, &quot;cached&quot;: false, &quot;cacheKeyVersion&quot;: &quot;compat-report@5|gpt-x&quot; }
+}
+</code></pre>
+<p><code>precomputed</code>를 넘기면 <strong>목록에서 본 점수와 상세 점수가 달라지는 사고를 막는다.</strong></p>
+<p><code>paragraphs</code>를 3개 고정으로 강제한 이유는 화면정의서가 “오행 근거 · 성향 · 주의점 3문단”으로 명시하기 때문이다. 자유 텍스트면 LLM이 문단 수를 흔들어 레이아웃이 깨진다.</p>
+<!-- notionvc: 5b8f700b-ef27-479a-b2e2-b09d430a4a0e -->
 
 ## 모델 추론 성능 최적화
 
