@@ -21,7 +21,7 @@
 <br />
 
 ## 모델 API 설계
-<h3>1.2 전체 목록</h3>
+<h2>1. 전체 목록</h2>
 
 기능 | 카테고리 | 사용자 | Method | URL | param | 설명 | 기타
 -- | -- | -- | -- | -- | -- | -- | --
@@ -48,7 +48,7 @@ AI 가상 소개팅 | 시뮬레이션 | 유저 | POST | /simulation | body | 두
 작업 이벤트 스트림 | 공통 | 백엔드 | GET | /jobs/{jobId}/events | jobId | 진행률·중간 산출물을 SSE로 흘려보냅니다. | SSE
 
 
-<h2>3. 설계 전제</h2>
+<h2>2. 설계 전제</h2>
 <p>AI 서버는 <strong>무상태</strong>다. <code>userId</code>·<code>sessionId</code>는 로그·추적용이고 그 값으로 DB를 조회하지 않는다.</p>
 
 항목 | 규칙
@@ -153,7 +153,8 @@ interface CompatReport {
 </code></pre>
 <p><code>precomputed</code>를 넘기면 <strong>목록에서 본 점수와 상세 점수가 달라지는 사고를 막는다.</strong></p>
 <p><code>paragraphs</code>를 3개 고정으로 강제한 이유는 화면정의서가 “오행 근거 · 성향 · 주의점 3문단”으로 명시하기 때문이다. 자유 텍스트면 LLM이 문단 수를 흔들어 레이아웃이 깨진다.</p>
-<!-- notionvc: 5b8f700b-ef27-479a-b2e2-b09d430a4a0e -->
+
+<br />
 
 ## 모델 추론 성능 최적화
 
