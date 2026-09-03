@@ -1,6 +1,6 @@
 
-작성일 : YYYY년 M월 D일  
-수정일 : YYYY년 M월 D일  
+작성일 : 2026년 09월 03일  
+수정일 : 2026년 09월 03일 
 작성자 : [lena.cho](https://github.com/HyeerinCho), [yuta.jeong](https://github.com/hrunj1230)
 
 > [!IMPORTANT]
