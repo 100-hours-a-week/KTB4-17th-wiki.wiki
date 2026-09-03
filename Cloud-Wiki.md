@@ -307,7 +307,7 @@
 ### 1-4. 서버 구성요소
 <img width="1246" height="942" alt="image" src="https://github.com/user-attachments/assets/41c8ed7b-304e-4f31-adab-d1ae84ad3c05" />
 
-### 1-4. 서버 구성요소
+
 
 <details>
 <summary><b>서버 분리 이유</b></summary>
@@ -366,23 +366,11 @@ lambda의 비용 구조는 lmabda 호출 횟수 기반 비용 + 작동시간 비
 
 <p>Cloud Run은 scale to zero 지원하긴 하지만, 멀티 클라우드의 복잡성? 그리고 네트워크 비용 등.. V1에서는 아직 굳이이다. (우린 빠르게 배포해야 한다.)</p>
 
-<h4>앞으로 고민해봐야 할 점</h4>
-
-<p>저렴한 인스턴스를 하나 파서 분리 vs 넉넉한 ec2 하나 두고 자원 사용량 제한을 둘지</p>
-
----
-
-### **자원을 최대한 효율적으로 쓰는 방식으로 서버를 묶고 싶다.**
-
-가상화를 할떄 동시에 메모리만 많이 쓰거나 cpu연산만 많이 하는 컨테이너를 분리하고 싶다.
-
-→ ai, frontend, backend, db가 V1기능에서 어떤 동작을 하는지
-
-네크워크 IO가 많은지, CPU연산이 맣은지, 디스크 IO가 많은지, 메모리 사용이 많은지 기능별로 정리해봐야겠다..
-
 </details>
 
-#### **S3를 사용한 이유**
+
+<details>
+<summary><b>S3를 사용한 이유</b></summary>
 
 V1에서는 프로필 이미지와 채팅 중 전송되는 이미지를 저장할 스토리지가 필요하다.
 
@@ -410,11 +398,13 @@ V1에서는 프로필 이미지와 채팅 중 전송되는 이미지를 저장�
 | S3 standard | **0.023** |
 | S3 Glacier Instant | **0.004** |
 
+</details>
 
 
 ---
-
-#### **Cloud Front를 사용한 이유**
+<details>
+<summary><b>Cloud Front를 사용한 이유</b></summary>
+</details>
 
 S3에 이미지를 저장한 이후에는 이미지 조회 트래픽을 어떻게 처리할 것인지를 고려했다.
 
@@ -439,18 +429,30 @@ S3에서 이미지를 직접 조회할 수도 있지만, 이미지가 조회될 
 
 따라서 S3 앞에 CloudFront를 배치하여 자주 조회되는 이미지를 캐싱하고, S3까지 도달하는 요청을 줄이는 동시에 이미지 응답 속도를 높여 사용자 경험을 개선하기 위해 CloudFront를 사용했다.
 
+
+
+</details>
+
 ---
+<details>
+<summary><b>Cloud Front를 사용한 이유</b></summary>
 <br>
 #### **DB는 분리하는 이유**
 디스크는 RAM이나 다른 자원보다 상대적으로 느리기 때문에 읽기 쓰기를 같은 서버내에서 사용하면 자원을 많이 쓴다. 현재 서비스의 기능에서 IO요청이 많기 때문에 DB를 같은 서버안에 넣는게 병목이 된다고 판단해 분리하기로 함.출처 자료: https://virtunetsystems.com/four-leading-causes-of-storage-io-bottlenecks-in-virtualized-data-centers/
 <br>
+
+</details>
+
+
+<details>
+<summary><b>Cloud Front를 사용한 이유</b></summary>
 #### **ai와 be를 하나의 인스턴스에 둔 이유**
 가장 먼저 비용 절감을 생각하고 하나의 인스턴스에 두었다.
 그리고 ai의 기능을 살펴보면 요청을 받고 -> 외부 llm api로 요청을 보내고, 돌아온 응답을 다시 백엔드로 전달하는 역할을 하는 것이다.
 따라서 ai 서버 자체에서 자원을 많이 사용을 하지 않을 것이라고 생각했고, 별도의 작은 인스턴스를 생성해서 할당해주는 것보다
 백엔드와 같이 한 인스턴스에 넣고, 0.5cpu, 500mb 메모리 정도의 자원을 제한해서 할당해주는 쪽이 비용을 절약할 수 있을 것이라고 생각했다.
 
-
+</details>
 ---
 
 ### 1-5. 장애 허용 수준
@@ -462,16 +464,6 @@ S3에서 이미지를 직접 조회할 수도 있지만, 이미지가 조회될 
 ### 1-6. 예상 인프라 비용
 
 <!-- 작성 예정 -->
-
-<details>
-<summary><b>CDN:cloudfront 예상 비용 : 20550</b></summary>
-
-* S3에서 CDN으로 가져오는 요금 : 없음
-* CDN에서 외부로 나갈떄 요금 : 15달러(20550원)
-   * 한달전송량 :3MB1775명31장*30일=5TB
-   * pro의 요금이 1.5달러이고 50TB라는 전송량이 있기 때문에 5TB기준으로 별도의 과금은 되지 않음.
-
-출처 : https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html?refid=6a2236c1-f996-415b-917a-ddc149c871f1#usage-allowance
 
 
 **EC2 인스턴스 타입 선정**
@@ -495,6 +487,19 @@ medium 기준 각각 한달 약 37달러와 29달러로 한화 약 1.1만원 정
 
 
 </details>
+
+
+
+<details>
+<summary><b>CDN:cloudfront 예상 비용 : 20550</b></summary>
+
+* S3에서 CDN으로 가져오는 요금 : 없음
+* CDN에서 외부로 나갈떄 요금 : 15달러(20550원)
+   * 한달전송량 :3MB1775명31장*30일=5TB
+   * pro의 요금이 1.5달러이고 50TB라는 전송량이 있기 때문에 5TB기준으로 별도의 과금은 되지 않음.
+
+출처 : https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html?refid=6a2236c1-f996-415b-917a-ddc149c871f1#usage-allowance
+
 ---
 ## 1-2. Docker 컨테이너 구성 설계
 
