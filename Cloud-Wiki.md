@@ -9,7 +9,7 @@
 
 
 <details>
-<summary>1. EC2 + Docker Compose 기반 초기 배포 설계</summary>
+<summary><b>1. EC2 + Docker Compose 기반 초기 배포 설계</b></summary>
 
 - [1. EC2 + Docker Compose 기반 초기 배포 설계](#1-1단계-ec2--docker-compose-기반-초기-배포-설계)
   - [1-1. 초기 서비스 규모 정의](#1-1-초기-서비스-규모-정의)
@@ -26,7 +26,7 @@
 </details>
 
 <details>
-<summary>2. CI 지속적 통합 파이프라인 설계</summary>
+<summary><b>2. CI 지속적 통합 파이프라인 설계</b></summary>
 
 - [2. CI 지속적 통합 파이프라인 설계](#2-2단계-ci-지속적-통합-파이프라인-설계)
   - [2-1. CI 도구 선택 및 필요성](#2-1-ci-도구-선택-및-필요성)
@@ -38,7 +38,7 @@
 </details>
 
 <details>
-<summary>3 CD 지속적 배포 파이프라인 설계</summary>
+<summary><b>3 CD 지속적 배포 파이프라인 설계</b></summary>
 
 - [3.CD 지속적 배포 파이프라인 설계](#3-3단계-cd-지속적-배포-파이프라인-설계)
   - [3-1. CD 적용 범위 및 방식 결정](#3-1-cd-적용-범위-및-방식-결정)
@@ -50,7 +50,7 @@
 </details>
 
 <details>
-<summary>4. 1차 설계의 최종 질문</summary>
+<summary><b>4. 1차 설계의 최종 질문</b></summary>
 
 - [4. 1차 설계의 최종 질문](#4-1차-설계의-최종-질문)
   - [왜 우리 서비스는 지금 EC2 + Docker Compose로 시작하는가?](#왜-우리-서비스는-지금-ec2--docker-compose로-시작하는가)
@@ -61,7 +61,7 @@
 </details>
 ---
 
-## 1. 초기 서비스 규모 정의
+## 1. EC2 + Docker Compose 기반 초기 배포 설계
 
 >앱 종류 : 소개팅 앱
 
@@ -670,7 +670,6 @@ unless-stopped : 개발자가 중지하지 않으면 계속 재시작한다.dock
 > public subnet에 서버들이 있어 별도의 nat getway나 nat instance비용이 나가지 않고쉽게 접근이 가능하다.
 > v1버전에 맞게 빠르게 배포할 수 있는 인프라 구성을 가지고 있다.
 
----
 
 ### 한계
 > 현재 단일 AZ구성으로, 이중화가 되어 있지 않아서 장애 발생시 서비스가 중단된다.
