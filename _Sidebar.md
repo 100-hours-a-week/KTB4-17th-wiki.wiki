@@ -17,18 +17,24 @@
 - [[스프린트 백로그|Sprint‐Backlog]]
 
 </details>
+
 <details>
 <summary>프론트엔드 FE</summary>
 </details>
+
 <details>
 <summary>백엔드 BE</summary>
 </details>
+
 <details>
 <summary>인공지능 AI</summary>
+
 - [[모델 API 설계|Model-API]]
 - [[모델 추론 성능 최적화|Model-Optimization]]
 - [[서비스 아키텍처 모듈화|Modular-Architecture]]
+
 </details>
+
 <details>
 <summary>클라우드 CL</summary>
 </details>
