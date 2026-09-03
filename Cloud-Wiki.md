@@ -304,7 +304,6 @@
 ---
 
 ### 1-4. 서버 구성요소
-<img width="700" alt="image" src="https://github.com/user-attachments/assets/41c8ed7b-304e-4f31-adab-d1ae84ad3c05" />
 
 <details>
 <summary><b>서버 분리 이유 (서버리스,lamdba고려)</b></summary>
@@ -450,20 +449,23 @@ S3에서 이미지를 직접 조회할 수도 있지만, 이미지가 조회될 
 
 </details>
 
+<img width="700" alt="image" src="https://github.com/user-attachments/assets/41c8ed7b-304e-4f31-adab-d1ae84ad3c05" />
 
-
+---
 ### 1-5. 장애 허용 수준
 
 <!-- 작성 예정 -->
 
-
+---
 
 ### 1-6. 예상 인프라 비용
 
 <!-- 작성 예정 -->
 
+<details>
+<summary><b>EC2 인스턴스 타입 선정</b></summary>
 
-**EC2 인스턴스 타입 선정**
+
 우리 서비스는 피크 트래픽 패턴이 있는 서비스이기 때문에, 피크 상황에 크레딧을 소모하며 성능을 내는 t 시리즈가 알맞다고 생각했다.
 
 서버의 스펙도 ai+be는 2vCpu와 4GB 메모리로 생각했는데, 이유는 다음과 같다.
@@ -488,7 +490,7 @@ medium 기준 각각 한달 약 37달러와 29달러로 한화 약 1.1만원 정
 
 
 <details>
-<summary><b>CDN:cloudfront 예상 비용 : 20550</b></summary>
+<summary><b>CDN:cloudfront 예상 비용 : 1.5USD</b></summary>
 
 * S3에서 CDN으로 가져오는 요금 : 없음
 * CDN에서 외부로 나갈떄 요금 : 15달러(20550원)
@@ -511,7 +513,7 @@ medium 기준 각각 한달 약 37달러와 29달러로 한화 약 1.1만원 정
    VM은 2GB의 한도를 줬을 때 메모리가 docker 보다 7.7배 많이 잡아 먹는다. (docker는 0.03GB, VM 0.23GB를 사용 했다고 한다 출처 : https://arxiv.org/pdf/1807.01842)
 
 </details>
-<img width="948" height="778" alt="image" src="https://github.com/user-attachments/assets/f82c08be-b2a6-443c-9cfc-d3ad373b6574" />
+<img width="700" height="778" alt="image" src="https://github.com/user-attachments/assets/f82c08be-b2a6-443c-9cfc-d3ad373b6574" />
 
 
 
