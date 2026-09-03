@@ -499,7 +499,8 @@ medium 기준 각각 한달 약 37달러와 29달러로 한화 약 1.1만원 정
 출처 : https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html?refid=6a2236c1-f996-415b-917a-ddc149c871f1#usage-allowance
 </details>
 ---
-## 1-2. Docker 컨테이너 구성 설계
+
+# 1-2. Docker 컨테이너 구성 설계
 
 <img width="948" height="778" alt="image" src="https://github.com/user-attachments/assets/f82c08be-b2a6-443c-9cfc-d3ad373b6574" />
 
