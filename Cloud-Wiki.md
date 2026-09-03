@@ -103,7 +103,7 @@
             = 1775 * 6.08 * 50 / 86400 = 6.245
 ```
 <details>
-<summary><span style="font-size: 1.17em; font-weight: 700;">CSP 선택 이유</span>예상 유저 흐름 </summary>
+<summary><span style="font-size: 1.17em; font-weight: 700;">예상 유저 흐름</span> </summary>
 ```
 유저 목록 조회 4회 (10명씩 페이지네이션 했다고 가정 총 40명을 스와이프 함)
   ↓
