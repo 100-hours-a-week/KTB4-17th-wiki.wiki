@@ -21,7 +21,8 @@
 
 | HTTP Method | 엔드포인트 | 기능 설명 |
 |---|---|---|
-| POST | `/ai/api/v1/persona/onboarding` | 사용자 답변을 판정하고 다음 온보딩 질문을 여부와 종료시 최종 페르소나를 반환 |
+| POST | `/ai/api/v1/persona/build/answers` | 사용자 답변을 판정하고 다음 질문을 반환합니다. |
+| POST | `/ai/api/v1/persona/build/summary` | 문답 10문항에 대한 사용자 답변을 최대 5개 성향 특성으로 요약합니다. |
 | POST | `/ai/api/v1/persona/traits/extract` | 연습 대화에서 사용자의 성향·관심사 특성 후보를 추출 |
 | POST | `/ai/api/v1/persona/style/extract` | 카카오톡 내보내기 파일에서 사용자의 말투 프로필을 추출 |
 | POST | `/ai/api/v1/photos/verify` | 대표 사진의 정면 여부를 판정 |
@@ -91,8 +92,8 @@ class Speaker(str, Enum):
 ### 2-2) 사용자 페르소나
 사용자의 페르소나(특성)를 추출,생성하는 api 입니다.
 
-#### 2-2-1. 페르소나 온보딩 생성 (onboarding step)
-onboarding step에서 가치관 특성을 추출하기 위해 질문을 생성합니다.
+#### 2-2-1. 페르소나 질문생성
+사용자 답변을 판정하고 다음 질문을 반환합니다.
 
 <details>
 <summary><b>Pydantic 모델 상세보기</b></summary>
@@ -131,43 +132,31 @@ class QuestionResponse(BaseModel):
 ```
 
 </details>
-#### 2-2-2. 페르소나 온보딩 생성 (onboarding step)
-onboarding step에서 가치관 특성을 추출하기 위해 질문을 생성합니다.
+#### 2-2-2. 페르소나 추출
+문답 10문항에 대한 사용자 답변을 최대 5개 성향 특성으로 요약합니다.
 
 <details>
 <summary><b>Pydantic 모델 상세보기</b></summary>
 
 ```python
-class QuestionRequest(BaseModel):
-    """내부 스키마 설명"""
-    sessionId: int
-    memberId: int
-    questionNo: int
-    question: Optional[str] = None
-    answer: Optional[str] = None
-    followupQuestion: Optional[str] = None
-    followupAnswer: Optional[str] = None
+class Followup(BaseModel):
+    question: str
+    answer: str
 
-class QuestionResponse(BaseModel):
-
-    type: str
-    questionNo: Optional[int] = None
-    question: Optional[str] = None
-
-class NextQuestion(BaseModel):
-
+class QuestionAnswer(BaseModel):
     questionNo: int = Field(..., ge=1, le=5)
     question: str
-    isFollowup: bool
-class QuestionResponse(BaseModel):
+    answer: str
+    followup: Optional[Followup] = None
 
-    decision: Literal[
-        "ANSWER_ACCEPTED",
-        "FOLLOWUP_REQUIRED",
-        "COMPLETED",
-    ]
-    currentQuestionNo: int = Field(..., ge=1, le=5)
-    nextQuestion: Optional[NextQuestion] = None
+class InputData(BaseModel):
+    questions: list[QuestionAnswer]
+
+class PersonaBuildRequest(BaseModel):
+    buildId: int
+    memberId: int
+    buildType: Literal["QUESTION_ANSWER"]
+    inputData: InputData
 ```
 
 </details>
@@ -373,7 +362,49 @@ Backend
 
 ```json
 {
-  "key": "value"
+  "sessioId": 500,
+  "memberId": 15,
+  "buildType": "QUESTION_ANSWER",
+  "inputData": {
+    "questions": [
+      {
+        "questionNo": 1,
+        "question": "갈등이 생기면 어떻게 해결하는 편인가요?",
+        "answer": "그때그때 달라요",
+        "followup": {
+          "question": "보통 직접 이야기하는 편인가요, 아니면 시간을 두는 편인가요?",
+          "answer": "대부분 직접 이야기하는 편이에요"
+        }
+      },
+      {
+        "questionNo": 2,
+        "question": "연락은 얼마나 자주 하는 편인가요?",
+        "answer": "자주 하는 편이에요",
+        "followup": null
+      },
+      {
+        "questionNo": 3,
+        "question": "연애할 때 가장 중요하게 생각하는 것은 무엇인가요?",
+        "answer": "신뢰가 가장 중요해요",
+        "followup": null
+      },
+      {
+        "questionNo": 4,
+        "question": "서운한 일이 생기면 어떻게 표현하나요?",
+        "answer": "참다가 나중에 말하는 편이에요",
+        "followup": {
+          "question": "보통 얼마나 지나서 이야기하나요?",
+          "answer": "하루 정도 생각한 뒤 이야기해요"
+        }
+      },
+      {
+        "questionNo": 5,
+        "question": "연인과 시간을 어떻게 보내는 걸 좋아하나요?",
+        "answer": "같이 무언가를 하면서 보내는 걸 좋아해요",
+        "followup": null
+      }
+    ]
+  }
 }
 ```
 
@@ -381,11 +412,9 @@ Backend
 
 ```json
 {
-  "count": 1,
-  "items": [
-    { "id": "item_001", "description": "설명" }
-  ]
-}
+        "sessionId": 500,
+        "status": "COMPLETED",
+    }
 ```
 
 #### - 엔드포인트 : `POST ai/api/v1/{endpoint_c}`
