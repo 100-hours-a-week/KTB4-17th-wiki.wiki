@@ -114,10 +114,63 @@ class QuestionResponse(BaseModel):
     questionNo: Optional[int] = None
     question: Optional[str] = None
 
+class NextQuestion(BaseModel):
+
+    questionNo: int = Field(..., ge=1, le=5)
+    question: str
+    isFollowup: bool
+class QuestionResponse(BaseModel):
+
+    decision: Literal[
+        "ANSWER_ACCEPTED",
+        "FOLLOWUP_REQUIRED",
+        "COMPLETED",
+    ]
+    currentQuestionNo: int = Field(..., ge=1, le=5)
+    nextQuestion: Optional[NextQuestion] = None
 ```
 
 </details>
+#### 2-2-2. 페르소나 온보딩 생성 (onboarding step)
+onboarding step에서 가치관 특성을 추출하기 위해 질문을 생성합니다.
 
+<details>
+<summary><b>Pydantic 모델 상세보기</b></summary>
+
+```python
+class QuestionRequest(BaseModel):
+    """내부 스키마 설명"""
+    sessionId: int
+    memberId: int
+    questionNo: int
+    question: Optional[str] = None
+    answer: Optional[str] = None
+    followupQuestion: Optional[str] = None
+    followupAnswer: Optional[str] = None
+
+class QuestionResponse(BaseModel):
+
+    type: str
+    questionNo: Optional[int] = None
+    question: Optional[str] = None
+
+class NextQuestion(BaseModel):
+
+    questionNo: int = Field(..., ge=1, le=5)
+    question: str
+    isFollowup: bool
+class QuestionResponse(BaseModel):
+
+    decision: Literal[
+        "ANSWER_ACCEPTED",
+        "FOLLOWUP_REQUIRED",
+        "COMPLETED",
+    ]
+    currentQuestionNo: int = Field(..., ge=1, le=5)
+    nextQuestion: Optional[NextQuestion] = None
+```
+
+</details>
 
 
 
