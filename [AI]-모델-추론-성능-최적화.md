@@ -22,12 +22,12 @@
 
 | 구분        | 기능군         | 대표 엔드포인트                                                                                                                                | 모델 성격                 |
 | --------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| 페르소나 에이전트 | 페르소나 생성·학습  | `/persona/values`, `/persona/traits/extract`, `/persona/style/extract`, `/onboarding/summary`, `/chats/{roomId}/exit-delegation/drafts` | [-]                   |
-| 페르소나 에이전트 | 페르소나 대화     | `/onboarding/answers`, `/simulation`, `/practice/sessions/{sessionId}/messages`, `/chats/{roomId}/exit-delegation/messages`             | [-]                   |
-| 페르소나 에이전트 | 리포트 생성      | `/simulation/{sessionId}/report`, `/face/compatibility/report`, `/saju/compatibility/report`                                            | [-]                   |
-| 페르소나 에이전트 | 풀이·분석       | `/face/analyses` ②③, `/face/analyses/{analysisId}/reinterpret`, `/saju/readings` 해설부                                                    | [-]                   |
-| 비전 모델     | 얼굴 인식       | `/photos/verify`                                                                                                                        | [-]                   |
-| 비전 모델     | 관상 계측       | `/face/analyses` ①                                                                                                                      | [-]                   |
+| 페르소나 에이전트 | 페르소나 생성·학습  | `/persona/{buildId}/build-summary`, `/personas/{personaId}/trait-extractions`, `/personas/{personaId}/style-extractions`, `/chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts` | [-]                   |
+| 페르소나 에이전트 | 페르소나 대화     | `/persona/{buildId}/build-answers`, `/simulation-sessions/{sessionId}/runs`, `/practice-sessions/{sessionId}/messages`, `/chat-rooms/{roomId}/exit-delegations/{delegationId}/messages`             | [-]                   |
+| 페르소나 에이전트 | 리포트 생성      | `/simulation-sessions/{sessionId}/reports`, `/face-compatibility-reports`, `/saju-compatibility-reports`                                            | [-]                   |
+| 페르소나 에이전트 | 풀이·분석       | `/face-analyses` ②③, `/saju-readings` 해설부                                                    | [-]                   |
+| 비전 모델     | 얼굴 인식       | `/profile-images/{profileImageId}/verifications`                                                                                                                        | [-]                   |
+| 비전 모델     | 관상 계측       | `/face-analyses` ①                                                                                                                      | [-]                   |
 | 모델 미사용    | 궁합 채점 · 만세력 | `/face/compatibility`, `/saju/compatibility`, `/saju/readings` 계산부                                                                      | 모델 미사용 (200ms · 비용 0) |
 
 추가적으로 본 서비스에서 발생할 수 있는 문제를 정의했습니다. 
@@ -63,7 +63,7 @@
 | ------------- | ----------------------------------------------- | ------------------- | ------------------------------------- |
 | A. 동기 요청·응답   | 온보딩 문답·요약, 사진 정면 인식, 연습 대화 1턴, 정리 발신 메시지, 궁합 채점 | 15초 이내              | 대기 화면 고착 → `MODEL_TIMEOUT`(504) 후 재시도 |
 | B. 비동기 Job    | 페르소나, 말투·특성 추출, 리포트, 관상, 사주                     | 10~20초              | 진행률만 돌고 결과가 늦게 도착                     |
-| C. 비동기 + 스트리밍 | AI 가상 소개팅(`/simulation`)                        | 첫 라운드 스트리밍 시작까지 [-] | 첫 토큰이 늦으면 멈춘 것처럼 보임                   |
+| C. 비동기 + 스트리밍 | AI 가상 소개팅(`/simulation-sessions/{sessionId}/runs`)                        | 첫 라운드 스트리밍 시작까지 [-] | 첫 토큰이 늦으면 멈춘 것처럼 보임                   |
 
 ### 1.3 트래픽 패턴
 
@@ -167,35 +167,33 @@
 
 | 엔드포인트                                      | 기능              | p50 지연 | p95 지연 | 입력 토큰 | 출력 토큰 | 동시 처리 수 |
 | ------------------------------------------ | --------------- | -----: | -----: | ----: | ----: | ------: |
-| `/onboarding/answers`                      | 온보딩 문답          |    [-] |    [-] |   [-] |   [-] |     [-] |
-| `/onboarding/summary`                      | 가치관 특성 요약       |    [-] |    [-] |   [-] |   [-] |     [-] |
-| `/persona/values`                          | 페르소나 생성·학습      |    [-] |    [-] |   [-] |   [-] |     [-] |
-| `/persona/traits/extract`                  | 대화 기반 특성 추출     |    [-] |    [-] |   [-] |   [-] |     [-] |
-| `/persona/style/extract`                   | 카카오톡 말투 추출      |    [-] |    [-] |   [-] |   [-] |     [-] |
-| `/practice/sessions/{id}/messages`         | 연습 대화 1턴        |    [-] |    [-] |   [-] |   [-] |     [-] |
-| `/simulation`                              | AI 가상 소개팅(8라운드) |    [-] |    [-] |   [-] |   [-] |     [-] |
-| `/chats/{roomId}/exit-delegation/drafts`   | 대화 정리 초안        |    [-] |    [-] |   [-] |   [-] |     [-] |
-| `/chats/{roomId}/exit-delegation/messages` | 정리 발신 메시지       |    [-] |    [-] |   [-] |   [-] |     [-] |
-| `/simulation/{sessionId}/report`           | 시뮬 리포트          |    [-] |    [-] |   [-] |   [-] |     [-] |
-| `/face/compatibility/report`               | 관상 궁합 리포트       |    [-] |    [-] |   [-] |   [-] |     [-] |
-| `/saju/compatibility/report`               | 사주 궁합 리포트       |    [-] |    [-] |   [-] |   [-] |     [-] |
-| `/face/analyses` (②③ 해석·풀이)                | 관상 해설           |    [-] |    [-] |   [-] |   [-] |     [-] |
-| `/face/analyses/{id}/reinterpret`          | 관상 재해석          |    [-] |    [-] |   [-] |   [-] |     [-] |
-| `/saju/readings` (해설부)                     | 사주 풀이           |    [-] |    [-] |   [-] |   [-] |     [-] |
+| `/persona/{buildId}/build-answers`         | 페르소나 문답         |    [-] |    [-] |   [-] |   [-] |     [-] |
+| `/persona/{buildId}/build-summary`         | 페르소나 요약·생성      |    [-] |    [-] |   [-] |   [-] |     [-] |
+| `/personas/{personaId}/trait-extractions`   | 대화 기반 특성 추출     |    [-] |    [-] |   [-] |   [-] |     [-] |
+| `/personas/{personaId}/style-extractions`   | 카카오톡 말투 추출      |    [-] |    [-] |   [-] |   [-] |     [-] |
+| `/practice-sessions/{sessionId}/messages`  | 연습 대화 1턴        |    [-] |    [-] |   [-] |   [-] |     [-] |
+| `/simulation-sessions/{sessionId}/runs`    | AI 가상 소개팅(8라운드) |    [-] |    [-] |   [-] |   [-] |     [-] |
+| `/chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts` | 대화 정리 초안        |    [-] |    [-] |   [-] |   [-] |     [-] |
+| `/chat-rooms/{roomId}/exit-delegations/{delegationId}/messages` | 정리 발신 메시지       |    [-] |    [-] |   [-] |   [-] |     [-] |
+| `/simulation-sessions/{sessionId}/reports` | 시뮬 리포트          |    [-] |    [-] |   [-] |   [-] |     [-] |
+| `/face-compatibility-reports`              | 관상 궁합 리포트       |    [-] |    [-] |   [-] |   [-] |     [-] |
+| `/saju-compatibility-reports`              | 사주 궁합 리포트       |    [-] |    [-] |   [-] |   [-] |     [-] |
+| `/face-analyses` (②③ 해석·풀이)                 | 관상 해설           |    [-] |    [-] |   [-] |   [-] |     [-] |
+| `/saju-readings` (해설부)                      | 사주 풀이           |    [-] |    [-] |   [-] |   [-] |     [-] |
 
 **스트리밍 기능 별도 측정**
 
 | 엔드포인트 | TTFT p50 | TTFT p95 | 초당 출력 토큰 |
 | ---------------------------------- | -------: | -------: | -------: |
-| `/simulation` (SSE) |      [-] |      [-] |      [-] |
-| `/practice/sessions/{id}/messages` |      [-] |      [-] |      [-] |
+| `/simulation-sessions/{sessionId}/runs` (SSE) |      [-] |      [-] |      [-] |
+| `/practice-sessions/{sessionId}/messages` |      [-] |      [-] |      [-] |
 
 ### 3.3 비전 모델 — 현재 성능
 
 | 엔드포인트              | 기능                        | 전처리 시간 | 추론 시간 | 총 p95 | 모델 크기 | 자원 점유 |
 | ------------------ | ------------------------- | -----: | ----: | ----: | ----: | ----: |
-| `/photos/verify`   | 정면 판단 · 얼굴 인식 · AI 이미지 판별 |    [-] |   [-] |   [-] |   [-] |   [-] |
-| `/face/analyses` ① | 관상 계측(얼굴형·분위기)            |    [-] |   [-] |   [-] |   [-] |   [-] |
+| `/profile-images/{profileImageId}/verifications` | 정면 판단 · 얼굴 인식 · AI 이미지 판별 |    [-] |   [-] |   [-] |   [-] |   [-] |
+| `/face-analyses` ① | 관상 계측(얼굴형·분위기)            |    [-] |   [-] |   [-] |   [-] |   [-] |
 
 
 
@@ -217,17 +215,16 @@
 
 | # | 병목 구간 | 해당 기능                                                      | 원인 유형 | 원인 분석 |
 | --- | --- | --- | --- | --- |
-| B1 | 긴 입력 프롬프트 | `/persona/style/extract`, `/persona/traits/extract`        | 불필요한 연산 | 카카오톡 대화 파일 전체를 모델에 투입하면 입력 토큰이 선형 증가. 실제 말투 판정에 필요한 정보는 일부 발화 샘플이면 충분 |
-| B2 | 다단계 직렬 실행 | `/face/analyses`(계측→해석→풀이), `/persona/values`              | 직렬화 | 앞 단계 결과를 뒤 단계가 통째로 기다림. 의존 관계가 없는 하위 항목까지 순차 실행 |
-| B3 | 라운드 누적 지연 | `/simulation` (8라운드)                                       | 호출 횟수 | 1요청이 8회 생성으로 확장되어 라운드당 지연이 8배로 증폭 |
-| B4 | 동일 입력 재생성 | `/face/compatibility/report`, `/saju/compatibility/report` | 캐시 미적중 | 인기 프로필에 (A,B) 쌍 요청이 반복되는데 매번 새로 생성 |
-| B5 | 계측 결과 미재사용 | `/face/analyses/{id}/reinterpret`                          | 사전 연산 미활용 | 프롬프트만 바꾸는 재해석인데 가장 비싼 Vision 계측을 다시 수행 |
-| B6 | 이미지 I/O · 디코딩 | `/photos/verify`, `/face/analyses` ①                       | I/O 지연 | 원본 사진을 서명 URL로 매번 내려받고 원해상도로 디코딩. 모델 입력 해상도보다 훨씬 큰 이미지를 그대로 처리 |
+| B1 | 긴 입력 프롬프트 | `/personas/{personaId}/style-extractions`, `/personas/{personaId}/trait-extractions`        | 불필요한 연산 | 카카오톡 대화 파일 전체를 모델에 투입하면 입력 토큰이 선형 증가. 실제 말투 판정에 필요한 정보는 일부 발화 샘플이면 충분 |
+| B2 | 다단계 직렬 실행 | `/face-analyses`(계측→해석→풀이), `/persona/{buildId}/build-summary`              | 직렬화 | 앞 단계 결과를 뒤 단계가 통째로 기다림. 의존 관계가 없는 하위 항목까지 순차 실행 |
+| B3 | 라운드 누적 지연 | `/simulation-sessions/{sessionId}/runs` (8라운드)                                       | 호출 횟수 | 1요청이 8회 생성으로 확장되어 라운드당 지연이 8배로 증폭 |
+| B4 | 동일 입력 재생성 | `/face-compatibility-reports`, `/saju-compatibility-reports` | 캐시 미적중 | 인기 프로필에 (A,B) 쌍 요청이 반복되는데 매번 새로 생성 |
+| B6 | 이미지 I/O · 디코딩 | `/profile-images/{profileImageId}/verifications`, `/face-analyses` ①                       | I/O 지연 | 원본 사진을 서명 URL로 매번 내려받고 원해상도로 디코딩. 모델 입력 해상도보다 훨씬 큰 이미지를 그대로 처리 |
 | B7 | 모델 크기로 인한 부하 | 비전 모델 · [-]                                                | 모델 크기 | 파라미터 수 대비 요구 정확도가 과잉. 메모리 상주량이 커 동시 처리 수를 제한 |
 | B8 | 낮은 하드웨어 이용률 | 비전 모델 전반                                                   | 배치 미사용 | 요청을 1건씩 처리해 GPU가 대부분 유휴. 버스트 구간에서도 이용률이 오르지 않음 |
 | B9 | 콜드 스타트 | 온보딩 계열 전반                                                  | 초기화 비용 | 스파이크 시 신규 인스턴스의 모델 로딩 시간이 첫 요청 지연에 그대로 반영 |
 | B10 | 반복되는 공통 프롬프트 | 페르소나 대화 전반                                                 | 불필요한 연산 | 매 턴 동일한 system 지시문·페르소나 문서를 재전송해 입력 토큰이 중복 과금 |
-| B11 | 응답 전량 대기 | `/simulation`, 연습 대화                                       | 체감 지연 | 생성이 다 끝난 뒤 응답을 넘겨 첫 글자까지의 대기가 길어짐 |
+| B11 | 응답 전량 대기 | `/simulation-sessions/{sessionId}/runs`, 연습 대화                                       | 체감 지연 | 생성이 다 끝난 뒤 응답을 넘겨 첫 글자까지의 대기가 길어짐 |
 | B12 | 후보 일괄 요청 | 궁합 리포트 진입 직전 목록                                            | 버스트 | 목록 진입 시 다건 요청이 동시에 몰려 큐 대기 시간이 지연의 대부분을 차지 |
 
 ### 4.3 병목의 지배 요인 판별
@@ -259,16 +256,16 @@
 
 | 항목    | 내용                                                                                                                                                                 |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 대상    | `/face/compatibility/report`, `/saju/compatibility/report`, `/onboarding/summary`, `/saju/readings` 계산부                                                            |
-| 대응 병목 | B4, B5                                                                                                                                                             |
-| 방식    | 캐시 키 = (입력 해시 + `promptVersion` + `cacheKeyVersion`) · TTL 7일. `meta.cached`로 적중 여부 노출. 만세력 계산 결과는 `precomputed`로 재사용, 관상 `metrics`는 저장 후 `reinterpret` 시 계측 단계 생략 |
+| 대상    | `/face-compatibility-reports`, `/saju-compatibility-reports`, `/persona/{buildId}/build-summary`, `/saju/readings` 계산부                                                            |
+| 대응 병목 | B4                                                                                                                                                             |
+| 방식    | 캐시 키 = (입력 해시 + `promptVersion` + `cacheKeyVersion`) · TTL 7일. `meta.cached`로 적중 여부 노출. 만세력 계산 결과는 `precomputed`로 재사용 |
 | 목표    | 캐시 적중률 [-] · 적중 시 응답 [-]                                                                                                                                           |
 
 #### (2) 입력 축소 · 프롬프트 최적화
 
 | 항목 | 내용                                                                                                                           |
 | --- | --- |
-| 대상 | `/persona/style/extract`, `/persona/traits/extract`, 페르소나 대화 전반                                                              |
+| 대상 | `/personas/{personaId}/style-extractions`, `/personas/{personaId}/trait-extractions`, 페르소나 대화 전반                                                              |
 | 대응 병목 | B1, B10                                                                                                                      |
 | 방식 | ① 파싱·통계는 결정적 모듈이 처리하고 모델에는 **샘플 300건만** 투입 ② 공통 system 지시문·페르소나 문서를 템플릿으로 고정해 프롬프트 캐싱 대상으로 전환 ③ 대화 history는 최근 N턴 + 요약본으로 압축 |
 | 서비스 맥락 | 카카오톡 대화 업로드는 2MB 파일도 들어온다. 전량 투입은 **입력 토큰이 파일 크기에 비례**해 지연·비용이 동시에 튄다. 반면 말투 판정에 필요한 신호는 발화 샘플에 이미 충분히 들어 있다                 |
@@ -278,7 +275,7 @@
 
 | 항목 | 내용                                                                                                                              |
 | --- | --- |
-| 대상 | 비전 모델(`/photos/verify`, `/face/analyses` ①), `/simulation` 라운드 생성, 궁합 리포트 버스트                                                   |
+| 대상 | 비전 모델(`/profile-images/{profileImageId}/verifications`, `/face-analyses` ①), `/simulation-sessions/{sessionId}/runs` 라운드 생성, 궁합 리포트 버스트                                                   |
 | 대응 병목 | B2, B3, B8, B12                                                                                                                 |
 | 방식 | ① 비전 추론에 **동적 배칭**(최대 배치 크기 [-], 대기 창 [-]ms) 적용 ② 의존 관계가 없는 하위 항목은 비동기 병렬 실행 ③ 버스트 요청은 큐에 모아 배치로 소화                             |
 | 서비스 맥락 | 트래픽이 **평탄하지 않고 버스트형**이다(온보딩 유입 스파이크). 궁합 채점·리포트는 **1:1 단건**이라 한 요청 안에 모을 것이 없고, 배칭이 유효한 구간은 **서로 다른 사용자의 요청이 같은 순간에 겹치는 지점**이다. 1건씩 처리하면 이때 GPU가 유휴인 채로 큐만 길어진다. 대기 창을 짧게 잡으면 단건 지연은 거의 늘지 않으면서 처리량만 오른다 |
@@ -309,7 +306,7 @@
 
 | 항목 | 내용                                                                                                                    |
 | --- | --- |
-| 대상 | `/photos/verify`, `/face/analyses` ①                                                                                  |
+| 대상 | `/profile-images/{profileImageId}/verifications`, `/face-analyses` ①                                                                                  |
 | 대응 병목 | B6                                                                                                                    |
 | 방식 | ① 모델 입력 해상도에 맞춰 **선(先) 리사이즈 후 디코딩** ② 이미지 압축 전송 ③ 서명 URL 다운로드와 모델 워밍업을 겹쳐 실행 ④ 커넥션 재사용                                |
 | 서비스 맥락 | 사진은 모바일 원본이라 모델 입력 해상도보다 훨씬 크다. **원해상도 디코딩은 정확도에 기여하지 않으면서 CPU 시간만 쓴다.** 원본 미보관 정책상 어차피 즉시 폐기되므로 축소본만 다루는 것이 정책과도 맞는다 |
@@ -319,7 +316,7 @@
 
 | 항목 | 내용                                                                                |
 | --- | --- |
-| 대상 | `/simulation`(SSE), 연습 대화, 진행률이 필요한 비동기 Job                                       |
+| 대상 | `/simulation-sessions/{sessionId}/runs`(SSE), 연습 대화, 진행률이 필요한 비동기 Job                                       |
 | 대응 병목 | B11, B3                                                                           |
 | 방식 | 라운드 단위 SSE 중계 유지 · 부분 결과 조기 전송 · Job 진행률(`progress`, `stage`) 세분화                 |
 | 서비스 맥락 | 소개팅·연습 대화는 **총 처리 시간보다 첫 반응까지의 침묵이 이탈을 만든다.** 총 연산량을 줄이지 못하는 구간에서도 체감 지연은 낮출 수 있다 |
@@ -348,33 +345,31 @@
 
 | 엔드포인트 | 지표 |      최적화 전 |  최적화 후(기대) |        개선율 | 적용 기법 |
 | --- | --- | ---: | ---: | ---: | --- |
-| `/persona/style/extract` | p95 지연 · 입력 토큰 |        [-] |        [-] |        [-] | 입력 축소 |
-| `/persona/traits/extract` | p95 지연 · 입력 토큰 |        [-] |        [-] |        [-] | 입력 축소 |
-| `/persona/values` | 총 처리 시간 |        [-] |        [-] |        [-] | 병렬화 |
-| `/onboarding/answers` | p95 지연 |        [-] |        [-] |        [-] | 프롬프트 최적화 |
-| `/onboarding/summary` | p95 지연 · 캐시 적중률 |        [-] |        [-] |        [-] | 캐싱 |
-| `/practice/.../messages` | TTFT · p95 |        [-] |        [-] |        [-] | 입력 축소 · 스트리밍 |
-| `/simulation` | 라운드당 지연 · TTFT |        [-] |        [-] |        [-] | 병렬 · 스트리밍 |
-| `/chats/.../drafts` | p95 지연 | [-] | [-] | [-] | 입력 축소 |
-| `/chats/.../messages` | p95 지연 | [-] | [-] | [-] | 프롬프트 최적화 |
-| `/simulation/{id}/report` | 총 처리 시간 | [-] | [-] | [-] | 캐싱 · 병렬 |
-| `/face/compatibility/report` | 캐시 적중 시 응답 | [-] | [-] | [-] | 캐싱 |
-| `/saju/compatibility/report` | 캐시 적중 시 응답 | [-] | [-] | [-] | 캐싱 |
-| `/face/analyses/{id}/reinterpret` | 총 처리 시간 | [-] | [-] | [-] | 사전 연산 재사용 |
-| `/saju/readings` | 총 처리 시간 | [-] | [-] | [-] | 사전 연산 재사용 |
+| `/personas/{personaId}/style-extractions` | p95 지연 · 입력 토큰 |        [-] |        [-] |        [-] | 입력 축소 |
+| `/personas/{personaId}/trait-extractions` | p95 지연 · 입력 토큰 |        [-] |        [-] |        [-] | 입력 축소 |
+| `/persona/{buildId}/build-summary` | 총 처리 시간 · 캐시 적중률 |        [-] |        [-] |        [-] | 병렬화 · 캐싱 |
+| `/persona/{buildId}/build-answers` | p95 지연 |        [-] |        [-] |        [-] | 프롬프트 최적화 |
+| `/practice-sessions/.../messages` | TTFT · p95 |        [-] |        [-] |        [-] | 입력 축소 · 스트리밍 |
+| `/simulation-sessions/{sessionId}/runs` | 라운드당 지연 · TTFT |        [-] |        [-] |        [-] | 병렬 · 스트리밍 |
+| `/chat-rooms/.../exit-delegations/.../drafts` | p95 지연 | [-] | [-] | [-] | 입력 축소 |
+| `/chat-rooms/.../exit-delegations/.../messages` | p95 지연 | [-] | [-] | [-] | 프롬프트 최적화 |
+| `/simulation-sessions/{sessionId}/reports` | 총 처리 시간 | [-] | [-] | [-] | 캐싱 · 병렬 |
+| `/face-compatibility-reports` | 캐시 적중 시 응답 | [-] | [-] | [-] | 캐싱 |
+| `/saju-compatibility-reports` | 캐시 적중 시 응답 | [-] | [-] | [-] | 캐싱 |
+| `/saju-readings` | 총 처리 시간 | [-] | [-] | [-] | 사전 연산 재사용 |
 
 ### 6.2 비전 모델
 
 | 엔드포인트 | 지표 | 최적화 전 | 최적화 후(기대) | 개선율 | 적용 기법 |
 | --- | --- | ---: | ---: | ---: | --- |
-| `/photos/verify` | 추론 시간 | [-] | [-] | [-] | 경량화 · HW 가속 |
-| `/photos/verify` | 전처리 시간 | [-] | [-] | [-] | I/O 최적화 |
-| `/photos/verify` | 처리량(RPS) | [-] | [-] | [-] | 배치 |
-| `/photos/verify` | 모델 크기 | [-] | [-] | [-] | 양자화 |
-| `/photos/verify` | 정확도 | [-] | [-] | 하락 [-] 이내 | (회귀 감시) |
-| `/face/analyses` ① | 추론 시간 | [-] | [-] | [-] | 경량화 · HW 가속 |
-| `/face/analyses` ① | 처리량(RPS) | [-] | [-] | [-] | 배치 |
-| `/face/analyses` ① | 계측 안정성 | [-] | [-] | 유지 | (회귀 감시) |
+| `/profile-images/{profileImageId}/verifications` | 추론 시간 | [-] | [-] | [-] | 경량화 · HW 가속 |
+| `/profile-images/{profileImageId}/verifications` | 전처리 시간 | [-] | [-] | [-] | I/O 최적화 |
+| `/profile-images/{profileImageId}/verifications` | 처리량(RPS) | [-] | [-] | [-] | 배치 |
+| `/profile-images/{profileImageId}/verifications` | 모델 크기 | [-] | [-] | [-] | 양자화 |
+| `/profile-images/{profileImageId}/verifications` | 정확도 | [-] | [-] | 하락 [-] 이내 | (회귀 감시) |
+| `/face-analyses` ① | 추론 시간 | [-] | [-] | [-] | 경량화 · HW 가속 |
+| `/face-analyses` ① | 처리량(RPS) | [-] | [-] | [-] | 배치 |
+| `/face-analyses` ① | 계측 안정성 | [-] | [-] | 유지 | (회귀 감시) |
 
 ### 6.3 자원 사용량
 
