@@ -1,7 +1,7 @@
 
 작성일 : YYYY년 M월 D일  
 수정일 : YYYY년 M월 D일  
-작성자 : [닉네임](https://github.com/깃헙아이디), [닉네임2](https://github.com/깃헙아이디2)
+작성자 : [lena.cho](https://github.com/HyeerinCho), [yuta.jeong](https://github.com/hrunj1230)
 
 > [!IMPORTANT]
 > YYYY/MM/DD 업데이트  
@@ -22,9 +22,31 @@
 
 | HTTP Method | 엔드포인트 | 기능 설명 |
 | --- | --- | --- |
-| POST | `/ai/api/v1/{resource}` | 무엇을 하는 API인지 한 줄 설명 |
-| POST | `/ai/api/v1/{resource}` | 무엇을 하는 API인지 한 줄 설명 |
-| POST | `/ai/api/v2/{resource}` | 버전이 다르면 v2로 표기 |
+# AI API 전체 목록
+
+| HTTP Method | 엔드포인트 | 기능 설명 |
+|---|---|---|
+| POST | `/ai/api/v1/onboarding/answers` | 사용자 답변을 판정하고 다음 온보딩 질문을 반환 |
+| POST | `/ai/api/v1/onboarding/summary` | 온보딩 10문항의 답변을 최대 5개의 가치관·성향 특성으로 요약 |
+| POST | `/ai/api/v1/persona` | MBTI·라이프스타일·가치관·말투를 조합해 하나의 페르소나를 생성·학습 |
+| POST | `/ai/api/v1/persona/traits/extract` | 연습 대화에서 사용자의 성향·관심사 특성 후보를 추출 |
+| POST | `/ai/api/v1/persona/style/extract` | 카카오톡 내보내기 파일에서 사용자의 말투 프로필을 추출 |
+| GET·DELETE | `/ai/api/v1/persona/traits` | 저장된 사용자 특성을 조회하거나 삭제 |
+| POST | `/ai/api/v1/photos/verify` | 대표 사진의 정면 여부를 판정 |
+| POST | `/ai/api/v1/simulation` | 두 페르소나 간 8라운드 AI 가상 소개팅을 실행 |
+| POST | `/ai/api/v1/simulation/{sessionId}/report` | 가상 소개팅 대화를 분석해 궁합 리포트를 생성 |
+| POST | `/ai/api/v1/practice/sessions/{sessionId}/messages` | 상대 페르소나가 사용자의 연습 대화 메시지에 응답 |
+| POST | `/ai/api/v1/chats/{roomId}/exit-delegation/drafts` | 관계를 마무리하기 위한 메시지 초안 3개를 생성 |
+| POST | `/ai/api/v1/chats/{roomId}/exit-delegation/messages` | 실제 발신할 관계 정리 메시지 1건과 종료 권고를 반환 |
+| POST | `/ai/api/v1/face/analyses` | 얼굴 이미지의 Vision 계측 결과를 기반으로 관상을 분석하고 풀이를 생성 |
+| POST | `/ai/api/v1/face/analyses/{analysisId}/reinterpret` | 저장된 얼굴 계측값을 기반으로 관상 해석·풀이를 재생성 |
+| POST | `/ai/api/v1/saju/readings` | 생년월일시분을 기반으로 사주를 구성하고 운세를 풀이 |
+| POST | `/ai/api/v1/face/compatibility` | 최대 50명의 후보에 대해 관상 궁합 점수를 계산 |
+| POST | `/ai/api/v1/saju/compatibility` | 최대 50명의 후보에 대해 사주 궁합 점수를 계산 |
+| POST | `/ai/api/v1/face/compatibility/report` | 관상 궁합 결과를 기반으로 3문단의 궁합 리포트를 생성 |
+| POST | `/ai/api/v1/saju/compatibility/report` | 사주 궁합 결과를 기반으로 3문단의 궁합 리포트를 생성 |
+| GET | `/ai/api/v1/jobs/{jobId}` | 비동기 작업의 상태와 결과를 조회 |
+| GET | `/ai/api/v1/jobs/{jobId}/events` | 비동기 작업의 진행률과 중간 산출물을 SSE로 스트리밍 |
 
 ## 2. API 입출력 명세
 
