@@ -25,6 +25,7 @@
 </details>
 <details>
 <summary>인공지능 AI</summary>
+- 모델 API 설계
 </details>
 <details>
 <summary>클라우드 CL</summary>
