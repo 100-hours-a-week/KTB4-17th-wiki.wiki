@@ -11,7 +11,7 @@
 <details>
 <summary><b>1. EC2 + Docker Compose 기반 초기 배포 설계</b></summary>
 
-- [1. EC2 + Docker Compose 기반 초기 배포 설계](#1단계-ec2--docker-compose-기반-초기-배포-설계)
+- [1. EC2 + Docker Compose 기반 초기 배포 설계](# 1단계-ec2--docker-compose-기반-초기-배포-설계)
   - [1-1. 초기 서비스 규모 정의](##1-1초기-서비스-규모-정의)
     - [1-1-1. 예상 사용자 수](#1-1-1-예상-사용자-수)
     - [1-1-2. 예상 Peak Traffic](#1-1-2-예상-peak-traffic)
@@ -84,7 +84,8 @@
 
 
 ---
-#1-1단계-ec2--docker-compose-기반-초기-배포-설계
+# 1단계-ec2--docker-compose-기반-초기-배포-설계
+
 ### 1-1. 예상 사용자수
 
 
