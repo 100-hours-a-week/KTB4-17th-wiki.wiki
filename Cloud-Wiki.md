@@ -451,13 +451,12 @@ S3에서 이미지를 직접 조회할 수도 있지만, 이미지가 조회될 
 </details>
 
 
----
 
 ### 1-5. 장애 허용 수준
 
 <!-- 작성 예정 -->
 
----
+
 
 ### 1-6. 예상 인프라 비용
 
@@ -498,19 +497,24 @@ medium 기준 각각 한달 약 37달러와 29달러로 한화 약 1.1만원 정
 
 출처 : https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html?refid=6a2236c1-f996-415b-917a-ddc149c871f1#usage-allowance
 </details>
+
 ---
 
-# 1-2. Docker 컨테이너 구성 설계
 
-<img width="948" height="778" alt="image" src="https://github.com/user-attachments/assets/f82c08be-b2a6-443c-9cfc-d3ad373b6574" />
+## 1-2. Docker 컨테이너 구성 설계
 
-
-
-<summary>컨테이너 사용이유 : 가상화</summary>
+<details>
+<summary><b>컨테이너 사용이유 : 가상화</b></summary>
 
 1. 컨테이너 왜 써야할까? : 현재 인프라 비용이 한정적인 상태라 최대한 주어진 서버 자원을 효율적으로 다 써야 하는 상황이다.여러대의 EC2를 띄워서 자원이 남는 경우를 원하지 않는다. 하나의 서버안에 여러개의 컨테이너를 넣어서 최대한 사용하고 싶어서 사용했다.
    1-1 그럼 VM가상화는 안되나 장애 전파도 안되고 오히려 좋은거 아닌가? : VM으로 가상화를 하지 않는 이유는 VM은 컨테이너보다 오히려 자원을 많이 잡아 먹기 때문이다.
    VM은 2GB의 한도를 줬을 때 메모리가 docker 보다 7.7배 많이 잡아 먹는다. (docker는 0.03GB, VM 0.23GB를 사용 했다고 한다 출처 : https://arxiv.org/pdf/1807.01842)
+
+</details>
+<img width="948" height="778" alt="image" src="https://github.com/user-attachments/assets/f82c08be-b2a6-443c-9cfc-d3ad373b6574" />
+
+
+
 
 
 
@@ -526,7 +530,8 @@ medium 기준 각각 한달 약 37달러와 29달러로 한화 약 1.1만원 정
 
 따라서 Docker Compose를 사용하여 여러 컨테이너의 실행 방식과 네트워크, 환경변수 등의 설정을 하나의 파일로 정의하였다. 이를 통해 배포 시 동일한 설정을 반복해서 입력할 필요 없이 docker-compose 파일을 기반으로 일관된 설정으로 컨테이너를 실행할 수 있도록 구성하였다. (설정이 바뀔 때에도 용이하다)
 
-### **Network**
+<details>
+<summary><b>1.Network</b></summary>
 
 백엔드와 AI 애플리케이션 컨테이너가 하나의 EC2 인스턴스에 들어가 있는 구조이고, AI 애플리케이션의 요청은 모두 백엔드로 부터 들어오게 된다.
 
@@ -538,7 +543,10 @@ medium 기준 각각 한달 약 37달러와 29달러로 한화 약 1.1만원 정
 
 따라서 사용자 지정 네트워크를 bridge network로 생성해서 백엔드의 8080포트를 호스트의 8080포트와 바인딩 하여 네트워크를 구성하였다.
 
-### **이미지 태그 정책**
+</details>
+
+<details>
+<summary><b>2.이미지 태그 정책</b></summary>
 
 먼저 latest는 고려하지 않았다. 그 이유는 latest라는 똑같은 태그에 이미지가 매번 변경되기 때문에 특정 이미지가 배포됐던 시점을 추적하기 어려우며, 롤백이 어려워지는 명확한 단점이 있어서 고려하지 않았다. (AI 해커톤때 latest 태그 붙였다가 큰 장애를 일으켰던 기억이 있습니다..)
 
@@ -551,32 +559,35 @@ medium 기준 각각 한달 약 37달러와 29달러로 한화 약 1.1만원 정
 반면 Commit Sha를 이미지 태그로 사용하면 Docker 이미지와 Git Commit을 1:1로 대응시킬 수 있다는 장점이 있다.
 
 빠른 배포 주기를 가지면서 의도치 않은 배포가 진행되거나 장애가 발생했을 때 현재 배포되어있는 이미지가 어떤 코드에서 만들어졌는지 바로 확인할 수 있어 롤백이 용이하다는 장점이 있어 현재 우리 팀에 적합한 선택이라고 판단했다.
+</details>
 
-### **이미지 저장소 선정**
+<details>
+<summary><b>3.이미지 저장소 선정</b></summary>
 
-#### **Image Registry ECR**
+ **결정:Image Registry ECR**
 
 기존에 사용하는 aws와 github , docker에 있는 프라이빗 레지스트리 비교했다. 굳이 이미지 저장을 위해 외부 플랫폼을 설정하는게 번거롭다고 생각하여 더 많은 건 고려하지 않았다. github는 전송량과 스토리지 비용이 ECR에 비해 많이 나갔다.
 
 - ECR : 동일 리전 내에서 ECR →EC2로 데이터 전송하는데 비용이 들지 않음. 스토리지 요금 500MB무료이고 이후 1GB당 0.1달러
 - GitHub Packages: 전송량 1GB이상부터는 1GB당 0.50달러, 스토리지 500MB초과시 1GB당 0.25달러 (X)
 - docker hub : CICD에서 로그인 정보를 넘겨줘야함.
+</details>
 
-### **그 외의 설정 (환경변수, restart 정책, docker compose가 포함된 아키텍처 구조 )**
+<details>
+<summary><b>4.그 외의 설정 (환경변수, restart 정책 )</b></summary>
 
 #### **환경 변수**
-
-노출되도 괜찮은 환경변수와 노출되면 안되는 걸 굳이 구분하지 않고 하나의 환경변수에 넣은뒤 직접 서버에서 .env로 관리하는 방식으로 정했다.
-
+노출되도 괜찮은 환경변수와 노출되면 안되는 걸 굳이 구분하지 않고 하나의 환경변수에 넣은뒤 직접 서버에서 .env로 관리하는 방식으로 정했다.<br>
 이유는 Secret의 보안성을 강화하기 위해 Vault와 같은 외부 서비스를 고려할 수 있지만, 현재 관련된 경험이 없어 초반 학습 곡선이 있을 것이 우려되며, 인스턴스 내부에 .env 파일을 두고 권한 설정을 타이트 하게 가져가는 것으로 대체하였다.
 
 #### **Container Restart 정책**
 
-Container Restart 정책 : unless-stopped- 고려항목 : no, always, on-failure,alway,unless-stopped
+Container Restart 정책 : unless-stopped
+> 고려항목 : no, always, on-failure,alway,unless-stopped
 
 unless-stopped : 개발자가 중지하지 않으면 계속 재시작한다.docker compose를 중지하고 서버를 재시작 했을때 다시 컨테이너가 시작되는 걸 원치 않아 always방식은 사용하지 않았다. 우리팀은 재시작을 통해서 설정이나 이미지 반영을 빠르게 하길 원하는 요구사항이 있는데 no와 on-failure은 그 요구사항과 맞는 않아 제외했다.
 
-
+</details>
 
 ---
 ## 1-4. 현재 구조의 한계 정의
