@@ -7,6 +7,8 @@
 > 2026/09/03 업데이트  
 > (수정) [API 입출력 명세](#2-api-입출력-명세)에 백엔드 `erd.js`의 엔터티·컬럼·타입을 반영했습니다.  
 > 페르소나 작업 식별자는 `PersonaBuild.id`에 맞춰 `sessionId`/`sessioId` 대신 `buildId`로 통일하고, 중복된 응답 모델 이름을 분리했습니다.
+> 엔드포인트를 복수형 리소스와 `kebab-case`로 통일하고, 경로에 포함된 ID는 요청 본문에서 제거했습니다.
+> 가상 소개팅 실행은 비동기 Job 대신 한 요청에서 메시지 단위 SSE를 반환하는 동기 스트리밍 방식으로 변경했습니다.
 
 > [!NOTE]
 > 엔드포인트와 페르소나 문답 흐름은 기존 API 초안을 따릅니다. 초안에 상세 요청·응답이 없던 API는 ERD 관계를 기준으로 계약 후보를 작성했으므로 백엔드와 확정 후 구현해야 합니다. `imageKey`, 대화 원문, 얼굴 계측값처럼 DB 컬럼이 아닌 필드는 API 처리 중에만 사용하는 전송 데이터입니다.
@@ -26,23 +28,21 @@
 
 | HTTP Method | 엔드포인트 | 기능 설명 |
 | --- | --- | --- |
-| POST | `/ai/api/v1/persona/build/answers` | 사용자 답변을 판정하고 다음 기본 질문 또는 추가 질문을 반환 |
-| POST | `/ai/api/v1/persona/build/summary` | 5개 기본 문답과 선택적 추가 문답을 성향 특성으로 요약 |
-| POST | `/ai/api/v1/persona/traits/extract` | 연습 대화에서 사용자 성향·관심사 특성 후보를 추출 |
-| POST | `/ai/api/v1/persona/style/extract` | 카카오톡 내보내기 텍스트에서 사용자 말투 프로필을 추출 |
-| POST | `/ai/api/v1/photos/verify` | 프로필 사진의 정면 여부를 판정 |
-| POST | `/ai/api/v1/simulation` | 두 페르소나 간 10라운드 AI 가상 소개팅을 실행 |
-| POST | `/ai/api/v1/simulation/{sessionId}/report` | 가상 소개팅 대화를 분석하여 궁합 리포트를 생성 |
-| POST | `/ai/api/v1/practice/sessions/{sessionId}/messages` | 상대 페르소나가 사용자의 연습 메시지에 응답 |
-| POST | `/ai/api/v1/chats/{roomId}/exit-delegation/drafts` | 관계를 마무리하기 위한 메시지 초안 3개를 생성 |
-| POST | `/ai/api/v1/chats/{roomId}/exit-delegation/messages` | 실제 발신할 관계 정리 메시지 1건과 종료 권고를 반환 |
-| POST | `/ai/api/v1/face/analyses` | 얼굴 Vision 계측값을 바탕으로 관상 분석을 생성 |
-| POST | `/ai/api/v1/face/analyses/{analysisId}/reinterpret` | 얼굴 계측값을 바탕으로 관상 해석을 재생성 |
-| POST | `/ai/api/v1/saju/readings` | 생년월일시를 바탕으로 사주 풀이를 생성 |
-| POST | `/ai/api/v1/face/compatibility/report` | 두 관상 분석 결과의 궁합 리포트를 생성 |
-| POST | `/ai/api/v1/saju/compatibility/report` | 두 사주 분석 결과의 궁합 리포트를 생성 |
+| POST | `/ai/api/v1/persona/{buildId}/build-answers` | 사용자 답변을 판정하고 다음 기본 질문 또는 추가 질문을 반환 |
+| POST | `/ai/api/v1/persona/{buildId}/build-summary` | 10개 기본 문답과 선택적 추가 문답을 성향 특성으로 요약 |
+| POST | `/ai/api/v1/personas/{personaId}/trait-extractions` | 연습 대화에서 사용자 성향·관심사 특성 후보를 추출 |
+| POST | `/ai/api/v1/personas/{personaId}/style-extractions` | 카카오톡 내보내기 텍스트에서 사용자 말투 프로필을 추출 |
+| POST | `/ai/api/v1/profile-images/{profileImageId}/verifications` | 프로필 사진의 정면 여부를 판정 |
+| POST | `/ai/api/v1/simulation-sessions/{sessionId}/runs` | 두 페르소나의 가상 소개팅 대화를 메시지 단위 SSE로 스트리밍 |
+| POST | `/ai/api/v1/simulation-sessions/{sessionId}/reports` | 가상 소개팅 대화를 분석하여 궁합 리포트를 생성 |
+| POST | `/ai/api/v1/practice-sessions/{sessionId}/messages` | 상대 페르소나가 사용자의 연습 메시지에 응답 |
+| POST | `/ai/api/v1/chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts` | 관계를 마무리하기 위한 메시지 초안 3개를 생성 |
+| POST | `/ai/api/v1/chat-rooms/{roomId}/exit-delegations/{delegationId}/messages` | 실제 발신할 관계 정리 메시지 1건과 종료 권고를 반환 |
+| POST | `/ai/api/v1/face-analyses` | 얼굴 Vision 계측값을 바탕으로 관상 분석을 생성 |
+| POST | `/ai/api/v1/saju-readings` | 생년월일시를 바탕으로 사주 풀이를 생성 |
+| POST | `/ai/api/v1/face-compatibility-reports` | 두 관상 분석 결과의 궁합 리포트를 생성 |
+| POST | `/ai/api/v1/saju-compatibility-reports` | 두 사주 분석 결과의 궁합 리포트를 생성 |
 | GET | `/ai/api/v1/jobs/{jobId}` | 비동기 작업 상태와 결과를 조회 |
-| GET | `/ai/api/v1/jobs/{jobId}/events` | 비동기 작업 진행률과 중간 산출물을 SSE로 스트리밍 |
 
 ---
 
@@ -54,7 +54,8 @@
 - ERD의 `BIGINT`는 Python `int`, `DECIMAL(5,2)`는 `Decimal`, `DATETIME(6)`는 `datetime`으로 매핑합니다.
 - ERD의 `JSON`은 구조가 확정된 경우 전용 모델을 사용하고, 아직 확정되지 않은 경우에만 `dict[str, Any]`를 사용합니다.
 - ID는 백엔드가 생성합니다. AI 서버는 전달받은 ID를 그대로 응답하여 저장 대상을 식별합니다.
-- 장시간 작업은 `202 Accepted`와 `jobId`를 반환하고 작업 조회 API로 완료 여부를 확인합니다.
+- 경로에 포함된 ID는 요청 본문에서 반복하지 않습니다. 라우터가 경로 ID의 존재 여부와 소유권을 검증합니다.
+- 관상·사주 등 비동기 작업은 `202 Accepted`와 `jobId`를 반환하고 작업 조회 API로 완료 여부를 확인합니다. 가상 소개팅 실행은 `200 OK` SSE 스트림을 사용합니다.
 - API의 `datetime`은 오프셋을 포함한 RFC 3339 문자열을 사용합니다. RDB `DATETIME(6)`에 저장할 기준 시간대는 백엔드와 별도로 확정해야 합니다.
 
 <details>
@@ -91,7 +92,6 @@ class AsyncJobStatus(str, Enum):
 
 
 class JobResourceType(str, Enum):
-    AI_SIMULATION_SESSION = "AI_SIMULATION_SESSION"
     FACE_ANALYSIS = "FACE_ANALYSIS"
     SAJU_ANALYSIS = "SAJU_ANALYSIS"
 
@@ -130,7 +130,7 @@ class ErrorResponse(CamelModel):
 
 #### 2-2-1. 페르소나 질문 생성·답변 판정
 
-`buildId`는 `PersonaBuild.id`, `memberId`는 `PersonaBuild.member_id`와 대응합니다. 기본 질문은 5개이며 각 질문에 추가 질문이 최대 1개 붙을 수 있습니다.
+경로 변수 `buildId`는 `PersonaBuild.id`, `memberId`는 `PersonaBuild.member_id`와 대응합니다. 기본 질문은 5개이며 각 질문에 추가 질문이 최대 1개 붙을 수 있습니다.
 
 <details>
 <summary><b>Pydantic 모델 상세보기</b></summary>
@@ -142,7 +142,6 @@ class FollowupAnswer(CamelModel):
 
 
 class PersonaQuestionRequest(CamelModel):
-    build_id: int = Field(..., gt=0, description="PersonaBuild.id")
     member_id: int = Field(..., gt=0, description="PersonaBuild.member_id")
     question_no: int = Field(..., ge=1, le=5)
     question: str | None = None
@@ -190,7 +189,6 @@ class PersonaInputData(CamelModel):
 
 
 class PersonaSummaryRequest(CamelModel):
-    build_id: int = Field(..., gt=0, description="PersonaBuild.id")
     member_id: int = Field(..., gt=0, description="PersonaBuild.member_id")
     build_type: Literal["QUESTION_ANSWER"] = "QUESTION_ANSWER"
     input_data: PersonaInputData
@@ -236,7 +234,6 @@ class PracticeTranscriptItem(CamelModel):
 class PersonaTraitExtractRequest(CamelModel):
     build_id: int = Field(..., gt=0, description="PersonaBuild.id")
     member_id: int = Field(..., gt=0)
-    persona_id: int = Field(..., gt=0, description="PersonaTrait.persona_id")
     practice_session_id: int = Field(..., gt=0, description="AiPracticeSession.id")
     messages: list[PracticeTranscriptItem] = Field(..., min_length=1)
 
@@ -260,7 +257,6 @@ class PersonaTraitExtractResponse(CamelModel):
 class PersonaStyleExtractRequest(CamelModel):
     build_id: int = Field(..., gt=0, description="PersonaBuild.id")
     member_id: int = Field(..., gt=0)
-    persona_id: int = Field(..., gt=0, description="갱신할 Persona.id")
     file_name: str = Field(..., max_length=255)
     exported_text: str = Field(..., min_length=1)
     source_from_at: datetime | None = None
@@ -287,7 +283,7 @@ class PersonaStyleExtractResponse(CamelModel):
 > **요청 데이터** : 백엔드 선발급 ID, 페르소나 스냅샷, 대화 내용
 
 > [!TIP]
-> **응답 데이터** : 비동기 Job 정보 또는 생성된 대화·리포트
+> **응답 데이터** : 가상 소개팅 SSE 메시지 또는 생성된 대화·리포트
 
 #### 2-3-1. 가상 소개팅 실행
 
@@ -303,29 +299,61 @@ class PersonaSnapshot(CamelModel):
 
 
 class SimulationRequest(CamelModel):
-    session_id: int = Field(..., gt=0, description="AiSimulationSession.id")
     member_id: int = Field(..., gt=0, description="AiSimulationSession.member_id")
     my_persona: PersonaSnapshot
     target_persona: PersonaSnapshot
     max_rounds: int = Field(default=10, ge=1, le=10)
 
 
-class SimulationTurn(CamelModel):
+class SimulationMessage(CamelModel):
     sequence_no: int = Field(..., ge=1)
     speaker: Literal["MY_PERSONA", "TARGET_PERSONA"]
     text: str
 
 
-class SimulationResult(CamelModel):
+class SimulationStartedEvent(CamelModel):
+    event: Literal["started"] = "started"
+    session_id: int = Field(..., gt=0)
+    status: Literal["RUNNING"] = "RUNNING"
+    started_at: datetime
+
+
+class SimulationMessageEvent(CamelModel):
+    event: Literal["message"] = "message"
+    session_id: int = Field(..., gt=0)
+    message: SimulationMessage
+
+
+class SimulationCompletedEvent(CamelModel):
+    event: Literal["completed"] = "completed"
     session_id: int = Field(..., gt=0)
     status: Literal["ENDED"] = "ENDED"
-    messages: list[SimulationTurn]
+    message_count: int = Field(..., ge=1)
     finished_at: datetime
+
+
+class SimulationErrorEvent(CamelModel):
+    event: Literal["error"] = "error"
+    session_id: int = Field(..., gt=0)
+    status: Literal["FAILED"] = "FAILED"
+    code: str
+    message: str
+
+
+SimulationStreamEvent = (
+    SimulationStartedEvent
+    | SimulationMessageEvent
+    | SimulationCompletedEvent
+    | SimulationErrorEvent
+)
 ```
 
 </details>
 
-`POST /simulation`의 즉시 응답은 `JobAcceptedResponse`이며, 완료 후 `JobResponse.result`가 `SimulationResult` 구조를 사용합니다.
+`POST /simulation-sessions/{sessionId}/runs`는 `200 OK`와 `text/event-stream`을 반환합니다. 서버는 완성된 발화 하나마다 `message` 이벤트를 전송하며, 전체 대화가 끝나면 `completed` 이벤트를 전송하고 연결을 닫습니다. 클라이언트가 연결을 종료하면 서버도 진행 중인 LLM 요청을 취소하고 완성된 메시지만 저장한 뒤 `AiSimulationSession.status`를 `CANCELED`로 변경합니다.
+
+> [!NOTE]
+> LLM의 토큰 스트림은 AI 서버 내부에서 버퍼링하고, 발화가 완성된 뒤 `SimulationMessage` 단위로 전송합니다. 스트림이 시작된 뒤 발생한 오류는 HTTP 상태 코드를 바꿀 수 없으므로 `error` SSE 이벤트로 전달합니다. `POST` 응답 스트림은 브라우저의 `EventSource`가 아니라 `fetch`의 `ReadableStream`으로 처리합니다.
 
 #### 2-3-2. 가상 소개팅 리포트 생성
 
@@ -335,8 +363,7 @@ class SimulationResult(CamelModel):
 ```python
 class SimulationReportRequest(CamelModel):
     report_id: int = Field(..., gt=0, description="백엔드가 선발급한 AiSimulationReport.id")
-    session_id: int = Field(..., gt=0, description="경로 sessionId와 동일해야 함")
-    messages: list[SimulationTurn] = Field(..., min_length=1)
+    messages: list[SimulationMessage] = Field(..., min_length=1)
 
 
 class SimulationReportResponse(CamelModel):
@@ -408,7 +435,6 @@ class ChatHistoryItem(CamelModel):
 
 
 class ExitDraftRequest(CamelModel):
-    delegation_id: int = Field(..., gt=0, description="ChatDelegation.id")
     requester_member_id: int = Field(..., gt=0)
     messages: list[ChatHistoryItem] = Field(..., min_length=1)
 
@@ -420,7 +446,6 @@ class ExitDraftResponse(CamelModel):
 
 
 class ExitMessageRequest(CamelModel):
-    delegation_id: int = Field(..., gt=0)
     requester_member_id: int = Field(..., gt=0)
     selected_draft: str = Field(..., min_length=1, max_length=1000)
     messages: list[ChatHistoryItem] = Field(..., min_length=1)
@@ -448,11 +473,11 @@ class ExitMessageResponse(CamelModel):
 > [!TIP]
 > **응답 데이터** : 정면 판정, 비동기 Job 정보, 관상·궁합 해석문
 
-> [!WARNING]
-> 현재 ERD에는 얼굴 원본 계측값을 보관하는 컬럼이 없습니다. `/reinterpret`를 재현 가능하게 만들려면 요청에 `measurements`를 다시 전달하거나 `FaceAnalysis.input_snapshot JSON`과 같은 저장 컬럼을 추가해야 합니다.
+> [!NOTE]
+> 얼굴 원본 계측값은 최초 관상 분석 요청에서만 사용하고 영구 저장하지 않습니다. 저장된 계측값이 없으므로 관상 재해석 API는 제공하지 않습니다.
 
 > [!NOTE]
-> `/face/compatibility/report`의 `score`와 `detailReport`는 백엔드 또는 선행 분석에서 산출된 입력입니다. AI 서버는 이를 3문단으로 문장화하며, 백엔드는 문단을 `FaceCompatibility.detail_report JSON`에 함께 저장합니다.
+> `/face-compatibility-reports`의 `score`와 `detailReport`는 백엔드 또는 선행 분석에서 산출된 입력입니다. AI 서버는 이를 3문단으로 문장화하며, 백엔드는 문단을 `FaceCompatibility.detail_report JSON`에 함께 저장합니다.
 
 <details>
 <summary><b>Pydantic 모델 상세보기</b></summary>
@@ -470,7 +495,6 @@ class FaceAnalysisRequest(CamelModel):
 
 class PhotoVerifyRequest(CamelModel):
     member_id: int = Field(..., gt=0)
-    profile_image_id: int = Field(..., gt=0)
     image_key: str = Field(..., max_length=500)
 
 
@@ -486,15 +510,6 @@ class FaceAnalysisResultData(CamelModel):
     face_analysis_id: int = Field(..., gt=0, description="FaceAnalysisResult.face_analysis_id")
     summary: str
     created_at: datetime
-
-
-class FaceReinterpretRequest(CamelModel):
-    analysis_id: int = Field(..., gt=0, description="경로 analysisId와 동일해야 함")
-    member_id: int = Field(..., gt=0)
-    previous_result_id: int = Field(..., gt=0, description="기존 FaceAnalysisResult.id")
-    new_result_id: int = Field(..., gt=0, description="백엔드가 선발급한 신규 결과 ID")
-    measurements: dict[str, Any] = Field(..., description="재해석할 원본 계측값")
-    is_retry: Literal[True] = True
 
 
 class FaceCompatibilityReportRequest(CamelModel):
@@ -516,7 +531,7 @@ class FaceCompatibilityReportResponse(CamelModel):
 
 </details>
 
-`POST /face/analyses`와 `/reinterpret`의 즉시 응답은 `JobAcceptedResponse`이며, 완료 후 `JobResponse.result`가 `FaceAnalysisResultData` 구조를 사용합니다.
+`POST /face-analyses`의 즉시 응답은 `JobAcceptedResponse`이며, 완료 후 `JobResponse.result`가 `FaceAnalysisResultData` 구조를 사용합니다.
 
 ---
 
@@ -531,7 +546,7 @@ class FaceCompatibilityReportResponse(CamelModel):
 > **응답 데이터** : 비동기 Job 정보, 사주 풀이 또는 궁합 해석문
 
 > [!NOTE]
-> `/saju/compatibility/report`의 `score`와 `detailResult`는 백엔드 또는 선행 분석에서 산출된 입력입니다. AI 서버는 이를 3문단으로 문장화하며, 백엔드는 문단을 `SajuCompatibility.detail_result JSON`에 함께 저장합니다.
+> `/saju-compatibility-reports`의 `score`와 `detailResult`는 백엔드 또는 선행 분석에서 산출된 입력입니다. AI 서버는 이를 3문단으로 문장화하며, 백엔드는 문단을 `SajuCompatibility.detail_result JSON`에 함께 저장합니다.
 
 <details>
 <summary><b>Pydantic 모델 상세보기</b></summary>
@@ -574,19 +589,19 @@ class SajuCompatibilityReportResponse(CamelModel):
 
 </details>
 
-`POST /saju/readings`의 즉시 응답은 `JobAcceptedResponse`이며, 완료 후 `JobResponse.result`가 `SajuReadingResultData` 구조를 사용합니다.
+`POST /saju-readings`의 즉시 응답은 `JobAcceptedResponse`이며, 완료 후 `JobResponse.result`가 `SajuReadingResultData` 구조를 사용합니다.
 
 ---
 
-### 2-7) 비동기 작업 조회 및 SSE
+### 2-7) 비동기 작업 조회
 
-비동기 작업은 AI 서버의 작업 저장소에서 관리합니다. 현재 `erd.js`에는 Job 엔터티가 없으므로 재시작 후에도 상태 조회가 필요하다면 Redis 또는 RDB Job 테이블 등 별도 영속화 수단이 필요합니다.
+관상·사주 등 비동기 작업은 AI 서버의 작업 저장소에서 관리합니다. 가상 소개팅 실행은 이 Job API를 사용하지 않고 요청 연결에서 직접 SSE를 반환합니다. 현재 `erd.js`에는 Job 엔터티가 없으므로 재시작 후에도 상태 조회가 필요하다면 Redis 또는 RDB Job 테이블 등 별도 영속화 수단이 필요합니다.
 
 > [!TIP]
 > **요청 데이터** : 경로 변수 `jobId`
 
 > [!TIP]
-> **응답 데이터** : 상태·진행률·결과·오류 또는 SSE 이벤트
+> **응답 데이터** : 상태·진행률·결과 또는 오류
 
 <details>
 <summary><b>Pydantic 모델 상세보기</b></summary>
@@ -607,15 +622,6 @@ class JobResponse(CamelModel):
     error: JobError | None = None
     created_at: datetime
     updated_at: datetime
-
-
-class JobEvent(CamelModel):
-    job_id: str
-    event: Literal["progress", "completed", "failed", "canceled", "heartbeat"]
-    progress: int = Field(..., ge=0, le=100)
-    message: str | None = None
-    result: dict[str, Any] | None = None
-    occurred_at: datetime
 ```
 
 </details>
@@ -630,7 +636,7 @@ class JobEvent(CamelModel):
 | --- | --- | --- |
 | `personality_summary` | `Persona.personality_summary` | 키 미확정 |
 | `style_profile` | `Persona.personality_summary` 일부 | API 전송 전용 구조 미확정 |
-| `SimulationTurn` | `AiSimulationMessage.content` | 턴당 메시지 1행으로 저장하는 계약 후보 |
+| `SimulationMessage` | `AiSimulationMessage.content` | 완성된 메시지 이벤트마다 1행으로 저장하는 계약 후보 |
 | `detail_result` | `AiSimulationReport.detail_result`, `SajuAnalysisResult.detail_result`, `SajuCompatibility.detail_result` | 도메인별 키 미확정 |
 | `detail_report` | `FaceCompatibility.detail_report` | 리포트 문단 포함 방식 미확정 |
 | `measurements` | 현재 대응 컬럼 없음 | `FaceAnalysis.input_snapshot` 추가 여부 확인 필요 |
@@ -659,7 +665,8 @@ Backend API Server
        ├─ 페르소나 생성·특성/말투 추출
        ├─ 가상 소개팅·대화 연습·관계 종료 문장 생성
        ├─ 관상·사주 분석 및 궁합 리포트 생성
-       └─ 비동기 Job 조회·SSE 진행 알림
+       ├─ 가상 소개팅 메시지 SSE 스트리밍
+       └─ 관상·사주 비동기 Job 상태 조회
 ```
 
 권장 책임 경계는 다음과 같습니다.
@@ -691,25 +698,40 @@ Backend API Server
 
 | 엔드포인트 | 입력 기준 엔터티 | 결과 저장 엔터티 | 비고 |
 | --- | --- | --- | --- |
-| `/persona/build/answers` | `PersonaBuild` | `PersonaBuild.input_data`, `status` | 질문 진행 상태 저장 방식은 백엔드와 확정 필요 |
-| `/persona/build/summary` | `PersonaBuild` | `Persona`, `PersonaTrait` | 완료 시 `PersonaBuild.finished_at` 갱신 |
-| `/persona/traits/extract` | `AiPracticeSession`, `AiPracticeChat` | `PersonaTrait` | 관찰 횟수는 `observation_count`에 반영 |
-| `/persona/style/extract` | `PersonaBuild` + API 전송 원문 | `Persona` | 원문을 저장하려면 별도 정책 필요 |
-| `/photos/verify` | `ProfileImage` | `ProfileImage.is_frontal`, `Member.face_verification_status` | 사진은 `image_key`로 참조 |
-| `/simulation` | `AiSimulationSession`, `Persona` | `AiSimulationMessage`, `AiSimulationSession` | 메시지는 `content JSON`으로 저장 |
-| `/simulation/{sessionId}/report` | `AiSimulationMessage` | `AiSimulationReport` | 점수·4개 등급·상세 JSON 저장 |
-| `/practice/sessions/{sessionId}/messages` | `AiPracticeSession`, `Persona` | `AiPracticeChat` | 재시도 여부는 `is_retry` 사용 |
-| `/chats/{roomId}/exit-delegation/drafts` | `ChatRoom`, `ChatMessage`, `ChatDelegation` | 일시 응답 또는 별도 캐시 | ERD에는 초안 전용 컬럼 없음 |
-| `/chats/{roomId}/exit-delegation/messages` | `ChatDelegation`, `ChatMessage` | `ChatMessage`, `ChatDelegation` | 실제 메시지에 `delegation_id` 연결 |
-| `/face/analyses` | `FaceAnalysis`, `ProfileImage` | `FaceAnalysisResult`, `FaceAnalysis` | 계측값 저장 위치는 ERD 보완 필요 |
-| `/face/analyses/{analysisId}/reinterpret` | `FaceAnalysisResult` + API 전송 계측값 | `FaceAnalysisResult` | 기존 결과 soft delete 정책 확인 필요 |
-| `/saju/readings` | `Member`, `SajuProfile`, `SajuAnalysis` | `SajuAnalysisResult`, `SajuAnalysis` | 요청 스냅샷은 `input_snapshot`에 저장 |
-| `/face/compatibility/report` | `FaceCompatibility`, `FaceAnalysisResult` | `FaceCompatibility.detail_report` | 3문단 리포트 반환 |
-| `/saju/compatibility/report` | `SajuCompatibility`, `SajuAnalysisResult` | `SajuCompatibility.detail_result` | 3문단 리포트 반환 |
+| `/persona-builds/{buildId}/answers` | `PersonaBuild` | `PersonaBuild.input_data`, `status` | 질문 진행 상태 저장 방식은 백엔드와 확정 필요 |
+| `/persona-builds/{buildId}/summary` | `PersonaBuild` | `Persona`, `PersonaTrait` | 완료 시 `PersonaBuild.finished_at` 갱신 |
+| `/personas/{personaId}/trait-extractions` | `AiPracticeSession`, `AiPracticeChat` | `PersonaTrait` | 관찰 횟수는 `observation_count`에 반영 |
+| `/personas/{personaId}/style-extractions` | `PersonaBuild` + API 전송 원문 | `Persona` | 원문을 저장하려면 별도 정책 필요 |
+| `/profile-images/{profileImageId}/verifications` | `ProfileImage` | `ProfileImage.is_frontal`, `Member.face_verification_status` | 사진은 `image_key`로 참조 |
+| `/simulation-sessions/{sessionId}/runs` | `AiSimulationSession`, `Persona` | `AiSimulationMessage`, `AiSimulationSession` | 완성된 메시지마다 SSE 전송·저장, 연결 종료 시 `CANCELED` 처리 |
+| `/simulation-sessions/{sessionId}/reports` | `AiSimulationMessage` | `AiSimulationReport` | 점수·4개 등급·상세 JSON 저장 |
+| `/practice-sessions/{sessionId}/messages` | `AiPracticeSession`, `Persona` | `AiPracticeChat` | 재시도 여부는 `is_retry` 사용 |
+| `/chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts` | `ChatRoom`, `ChatMessage`, `ChatDelegation` | 일시 응답 또는 별도 캐시 | ERD에는 초안 전용 컬럼 없음 |
+| `/chat-rooms/{roomId}/exit-delegations/{delegationId}/messages` | `ChatDelegation`, `ChatMessage` | `ChatMessage`, `ChatDelegation` | 실제 메시지에 `delegation_id` 연결 |
+| `/face-analyses` | `FaceAnalysis`, `ProfileImage` | `FaceAnalysisResult`, `FaceAnalysis` | 계측값 저장 위치는 ERD 보완 필요 |
+| `/saju-readings` | `Member`, `SajuProfile`, `SajuAnalysis` | `SajuAnalysisResult`, `SajuAnalysis` | 요청 스냅샷은 `input_snapshot`에 저장 |
+| `/face-compatibility-reports` | `FaceCompatibility`, `FaceAnalysisResult` | `FaceCompatibility.detail_report` | 3문단 리포트 반환 |
+| `/saju-compatibility-reports` | `SajuCompatibility`, `SajuAnalysisResult` | `SajuCompatibility.detail_result` | 3문단 리포트 반환 |
 | `/jobs/{jobId}` | AI 작업 저장소 | AI 작업 저장소 | 현재 ERD에 Job 엔터티 없음 |
-| `/jobs/{jobId}/events` | AI 작업 저장소 | 저장 없음 | `text/event-stream` 응답 |
 
 ### 3-4) 주요 처리 흐름
+
+가상 소개팅은 요청 연결을 유지하면서 완성된 메시지를 순서대로 전송합니다.
+
+```text
+Backend → AI API : POST /simulation-sessions/{sessionId}/runs
+AI API → Backend : started SSE
+AI API → Backend : message SSE
+Backend → RDB    : 완성된 메시지 저장
+AI API → Backend : message SSE
+Backend → RDB    : 완성된 메시지 저장
+AI API → Backend : completed SSE
+Backend → RDB    : 세션 상태를 ENDED로 저장
+```
+
+클라이언트가 스트림을 중간에 종료하면 백엔드는 AI API 연결도 종료합니다. AI API는 진행 중인 LLM 요청을 취소하고, 백엔드는 이미 받은 완성 메시지만 유지한 뒤 세션 상태를 `CANCELED`로 저장합니다. 토큰 일부나 완성되지 않은 발화는 저장하지 않습니다.
+
+관상·사주 등 나머지 장시간 작업은 비동기 Job으로 처리합니다.
 
 ```text
 Backend                         AI API                         RDB
@@ -729,7 +751,7 @@ Backend                         AI API                         RDB
 
 - `RecommendationBatch`, `RecommendationItem`, `FaceRecommendationBatch`, `FaceRecommendationItem`, `SajuRecommendationBatch`, `SajuRecommendationItem`에 대응하는 추천 생성 API는 기존 API 초안에 없어서 이번 엔드포인트 목록에는 추가하지 않았습니다.
 - `ChatDelegation`에는 `chat_room_id`가 없습니다. 위임과 채팅방을 직접 연결해야 한다면 FK 추가를 검토해야 합니다.
-- `FaceAnalysis`에는 재해석에 필요한 원본 계측값 컬럼이 없고, Job 조회용 엔터티도 없습니다. 해당 데이터의 저장 위치를 구현 전에 확정해야 합니다.
+- 현재 ERD에는 Job 조회용 엔터티가 없습니다. 비동기 작업 상태를 재시작 후에도 조회해야 한다면 별도 저장 위치를 확정해야 합니다.
 - `PersonaBuild.status`, `SajuAnalysis.status`, `AiSimulationSession.status`와 리포트 등급의 허용 값은 ERD 주석에 없으므로 Enum 확정이 필요합니다.
 - `ChatParticipant.last_read_sequence_no`는 이름과 달리 `Date`로 선언되어 있습니다. 이번 API에서는 사용하지 않았으며 백엔드 ERD 타입 확인이 필요합니다.
 - 관계 종료 권고는 `Match.end_reason`을 자동 변경하지 않습니다. 실제 매치·채팅방 종료 여부와 종료 사유는 백엔드 정책으로 결정합니다.
@@ -739,11 +761,11 @@ Backend                         AI API                         RDB
 ## 4. API 요청 및 응답 예시
 
 > [!TIP]
-> 아래 예시는 외부 JSON 규격이므로 모두 `camelCase`를 사용합니다. 비동기 생성 API의 `jobId`는 예시 문자열입니다.
+> 아래 예시는 외부 JSON 규격이므로 모두 `camelCase`를 사용합니다. 관상·사주 비동기 생성 API의 `jobId`는 예시 문자열입니다.
 
 ### 4-1) 페르소나 API
 
-#### - 엔드포인트 : `POST /ai/api/v1/persona/build/answers`
+#### - 엔드포인트 : `POST /ai/api/v1/persona-builds/500/answers`
 
 기능 : 첫 질문을 생성하거나 이전 답변을 판정하여 다음 기본 질문·추가 질문을 반환합니다.
 
@@ -751,7 +773,6 @@ Backend                         AI API                         RDB
 
 ```json
 {
-  "buildId": 500,
   "memberId": 15,
   "questionNo": 1,
   "question": null,
@@ -775,7 +796,7 @@ Backend                         AI API                         RDB
 }
 ```
 
-#### - 엔드포인트 : `POST /ai/api/v1/persona/build/summary`
+#### - 엔드포인트 : `POST /ai/api/v1/persona-builds/500/summary`
 
 기능 : 완료된 페르소나 문답을 시스템 프롬프트, 성향 요약과 특성 후보로 변환합니다.
 
@@ -783,7 +804,6 @@ Backend                         AI API                         RDB
 
 ```json
 {
-  "buildId": 500,
   "memberId": 15,
   "buildType": "QUESTION_ANSWER",
   "inputData": {
@@ -845,7 +865,7 @@ Backend                         AI API                         RDB
 }
 ```
 
-#### - 엔드포인트 : `POST /ai/api/v1/persona/traits/extract`
+#### - 엔드포인트 : `POST /ai/api/v1/personas/720/trait-extractions`
 
 기능 : 완료된 연습 대화에서 기존 페르소나에 누적할 특성 후보를 추출합니다.
 
@@ -855,7 +875,6 @@ Backend                         AI API                         RDB
 {
   "buildId": 501,
   "memberId": 15,
-  "personaId": 720,
   "practiceSessionId": 801,
   "messages": [
     {
@@ -884,7 +903,7 @@ Backend                         AI API                         RDB
 }
 ```
 
-#### - 엔드포인트 : `POST /ai/api/v1/persona/style/extract`
+#### - 엔드포인트 : `POST /ai/api/v1/personas/720/style-extractions`
 
 기능 : 카카오톡 내보내기 원문에서 말투 특징과 시스템 프롬프트 보정문을 생성합니다.
 
@@ -894,7 +913,6 @@ Backend                         AI API                         RDB
 {
   "buildId": 502,
   "memberId": 15,
-  "personaId": 720,
   "fileName": "KakaoTalkChats.txt",
   "exportedText": "[회원] 안녕! 오늘 하루는 어땠어?",
   "sourceFromAt": "2026-08-01T00:00:00+09:00",
@@ -919,7 +937,7 @@ Backend                         AI API                         RDB
 
 ### 4-2) 사진·가상 소개팅·연습 대화 API
 
-#### - 엔드포인트 : `POST /ai/api/v1/photos/verify`
+#### - 엔드포인트 : `POST /ai/api/v1/profile-images/301/verifications`
 
 기능 : 프로필 사진이 관상 분석에 사용할 수 있는 정면 사진인지 판정합니다.
 
@@ -928,7 +946,6 @@ Backend                         AI API                         RDB
 ```json
 {
   "memberId": 15,
-  "profileImageId": 301,
   "imageKey": "profiles/15/main.jpg"
 }
 ```
@@ -944,15 +961,14 @@ Backend                         AI API                         RDB
 }
 ```
 
-#### - 엔드포인트 : `POST /ai/api/v1/simulation`
+#### - 엔드포인트 : `POST /ai/api/v1/simulation-sessions/1001/runs`
 
-기능 : 두 페르소나의 대화를 비동기로 생성하고 조회할 `jobId`를 반환합니다.
+기능 : 두 페르소나의 대화를 생성하고, 완성된 발화를 메시지 단위 SSE로 반환합니다.
 
 **요청 예시**
 
 ```json
 {
-  "sessionId": 1001,
   "memberId": 15,
   "myPersona": {
     "personaId": 720,
@@ -970,18 +986,23 @@ Backend                         AI API                         RDB
 }
 ```
 
-**응답 예시**
+**응답 예시 (`200 OK`, `Content-Type: text/event-stream`)**
 
-```json
-{
-  "jobId": "job_sim_1001",
-  "resourceType": "AI_SIMULATION_SESSION",
-  "resourceId": 1001,
-  "status": "QUEUED"
-}
+```text
+event: started
+data: {"event":"started","sessionId":1001,"status":"RUNNING","startedAt":"2026-09-03T16:00:00+09:00"}
+
+event: message
+data: {"event":"message","sessionId":1001,"message":{"sequenceNo":1,"speaker":"MY_PERSONA","text":"안녕하세요. 만나서 반가워요."}}
+
+event: message
+data: {"event":"message","sessionId":1001,"message":{"sequenceNo":2,"speaker":"TARGET_PERSONA","text":"저도 반가워요. 오늘 하루는 어떠셨어요?"}}
+
+event: completed
+data: {"event":"completed","sessionId":1001,"status":"ENDED","messageCount":20,"finishedAt":"2026-09-03T16:01:00+09:00"}
 ```
 
-#### - 엔드포인트 : `POST /ai/api/v1/simulation/1001/report`
+#### - 엔드포인트 : `POST /ai/api/v1/simulation-sessions/1001/reports`
 
 기능 : 가상 소개팅 대화의 점수, 요약, 4개 평가 등급과 상세 결과를 생성합니다.
 
@@ -990,7 +1011,6 @@ Backend                         AI API                         RDB
 ```json
 {
   "reportId": 1101,
-  "sessionId": 1001,
   "messages": [
     {
       "sequenceNo": 1,
@@ -1022,7 +1042,7 @@ Backend                         AI API                         RDB
 }
 ```
 
-#### - 엔드포인트 : `POST /ai/api/v1/practice/sessions/801/messages`
+#### - 엔드포인트 : `POST /ai/api/v1/practice-sessions/801/messages`
 
 기능 : 지정된 상대 페르소나 말투로 사용자의 연습 메시지에 응답합니다.
 
@@ -1058,7 +1078,7 @@ Backend                         AI API                         RDB
 
 ### 4-3) 관계 종료 메시지 API
 
-#### - 엔드포인트 : `POST /ai/api/v1/chats/2001/exit-delegation/drafts`
+#### - 엔드포인트 : `POST /ai/api/v1/chat-rooms/2001/exit-delegations/3001/drafts`
 
 기능 : 저장하지 않는 임시 관계 종료 메시지 초안 3개를 생성합니다.
 
@@ -1066,7 +1086,6 @@ Backend                         AI API                         RDB
 
 ```json
 {
-  "delegationId": 3001,
   "requesterMemberId": 15,
   "messages": [
     {
@@ -1096,7 +1115,7 @@ Backend                         AI API                         RDB
 }
 ```
 
-#### - 엔드포인트 : `POST /ai/api/v1/chats/2001/exit-delegation/messages`
+#### - 엔드포인트 : `POST /ai/api/v1/chat-rooms/2001/exit-delegations/3001/messages`
 
 기능 : 선택한 초안을 대화 맥락에 맞게 보정하고 채팅 종료 권고를 반환합니다.
 
@@ -1104,7 +1123,6 @@ Backend                         AI API                         RDB
 
 ```json
 {
-  "delegationId": 3001,
   "requesterMemberId": 15,
   "selectedDraft": "좋은 분이지만 관계를 여기서 마무리하고 싶어요.",
   "messages": [
@@ -1135,7 +1153,7 @@ Backend                         AI API                         RDB
 
 ### 4-4) 관상·사주 API
 
-#### - 엔드포인트 : `POST /ai/api/v1/face/analyses`
+#### - 엔드포인트 : `POST /ai/api/v1/face-analyses`
 
 기능 : 얼굴 계측값을 바탕으로 관상 분석 작업을 접수하고 `jobId`를 반환합니다.
 
@@ -1167,38 +1185,7 @@ Backend                         AI API                         RDB
 }
 ```
 
-#### - 엔드포인트 : `POST /ai/api/v1/face/analyses/4001/reinterpret`
-
-기능 : 같은 얼굴 계측값으로 새로운 결과 ID에 관상 해석을 다시 생성합니다.
-
-**요청 예시**
-
-```json
-{
-  "analysisId": 4001,
-  "memberId": 15,
-  "previousResultId": 4101,
-  "newResultId": 4102,
-  "measurements": {
-    "faceRatio": 1.42,
-    "eyeDistanceRatio": 0.31
-  },
-  "isRetry": true
-}
-```
-
-**응답 예시**
-
-```json
-{
-  "jobId": "job_face_reinterpret_4001",
-  "resourceType": "FACE_ANALYSIS",
-  "resourceId": 4001,
-  "status": "QUEUED"
-}
-```
-
-#### - 엔드포인트 : `POST /ai/api/v1/saju/readings`
+#### - 엔드포인트 : `POST /ai/api/v1/saju-readings`
 
 기능 : 회원의 생년월일시와 성별로 사주 풀이 작업을 접수하고 `jobId`를 반환합니다.
 
@@ -1227,7 +1214,7 @@ Backend                         AI API                         RDB
 }
 ```
 
-#### - 엔드포인트 : `POST /ai/api/v1/face/compatibility/report`
+#### - 엔드포인트 : `POST /ai/api/v1/face-compatibility-reports`
 
 기능 : 선행 관상 궁합 점수와 상세 결과를 사용자용 3문단 리포트로 문장화합니다.
 
@@ -1262,7 +1249,7 @@ Backend                         AI API                         RDB
 }
 ```
 
-#### - 엔드포인트 : `POST /ai/api/v1/saju/compatibility/report`
+#### - 엔드포인트 : `POST /ai/api/v1/saju-compatibility-reports`
 
 기능 : 선행 사주 궁합 점수와 상세 결과를 사용자용 3문단 리포트로 문장화합니다.
 
@@ -1324,30 +1311,15 @@ Backend                         AI API                         RDB
 }
 ```
 
-#### - 엔드포인트 : `GET /ai/api/v1/jobs/job_face_4001/events`
-
-기능 : 비동기 작업의 진행·완료·실패·취소 이벤트를 SSE로 수신합니다.
-
-응답 Content-Type: `text/event-stream`
-
-```text
-event: progress
-data: {"jobId":"job_face_4001","event":"progress","progress":60,"message":"해석문 생성 중","result":null,"occurredAt":"2026-09-03T16:29:56+09:00"}
-
-event: completed
-data: {"jobId":"job_face_4001","event":"completed","progress":100,"message":null,"result":{"resultId":4101},"occurredAt":"2026-09-03T16:30:00+09:00"}
-```
-
 #### Status Code
 
 | Status Code | Message | Description |
 | --- | --- | --- |
-| 200 | `{FUNCTION_NAME}_SUCCESS` | 동기 요청 또는 조회 성공 |
-| 202 | `{FUNCTION_NAME}_ACCEPTED` | 비동기 작업 접수 성공 |
+| 200 | `{FUNCTION_NAME}_SUCCESS` | 동기 요청, SSE 스트림 연결 또는 조회 성공 |
+| 202 | `{FUNCTION_NAME}_ACCEPTED` | 관상·사주 등 비동기 작업 접수 성공 |
 | 400 | `{FUNCTION_NAME}_BAD_REQUEST` | 요청 형식 또는 경로·본문 ID 불일치 |
 | 404 | `{RESOURCE_NAME}_NOT_FOUND` | 작업 또는 대상 리소스를 찾을 수 없음 |
 | 409 | `{FUNCTION_NAME}_CONFLICT` | 이미 완료·진행 중인 작업과 충돌 |
 | 422 | `{FUNCTION_NAME}_VALIDATION_ERROR` | Pydantic 유효성 검사 실패 |
 | 500 | `{FUNCTION_NAME}_INTERNAL_SERVER_ERROR` | AI 서버 처리 중 오류 |
 | 503 | `{FUNCTION_NAME}_MODEL_UNAVAILABLE` | 모델 제공자 또는 작업 저장소 일시 장애 |
-
