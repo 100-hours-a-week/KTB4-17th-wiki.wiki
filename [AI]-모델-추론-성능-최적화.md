@@ -29,15 +29,15 @@
 ### 1.1 AI로 운영되는 영역 및 발생 가능한 문제
 본 서비스에서 모델 추론이 발생하는 영역은 크게 **페르소나 에이전트(LLM)** 와 **비전 모델(VLM · 로컬 CV)** 2가지입니다.
 
-| 구분        | 기능군         | 대표 엔드포인트                                                                                                                                | 모델 성격                 |
-| --------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| 페르소나 에이전트 | 페르소나 생성·학습  | `/persona/{buildId}/build-summary`, `/personas/{personaId}/trait-extractions`, `/personas/{personaId}/style-extractions`, `/chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts` | [-]                   |
-| 페르소나 에이전트 | 페르소나 대화     | `/persona/{buildId}/build-answers`, `/simulation-sessions/{sessionId}/runs`, `/practice-sessions/{sessionId}/messages`, `/chat-rooms/{roomId}/exit-delegations/{delegationId}/messages`             | [-]                   |
-| 페르소나 에이전트 | 리포트 생성      | `/simulation-sessions/{sessionId}/reports`, `/face-compatibility-reports`, `/saju-compatibility-reports`                                            | [-]                   |
-| 페르소나 에이전트 | 풀이·분석       | `/face-analyses` ②③, `/saju-readings` 해설부                                                    | [-]                   |
-| 비전 모델     | 얼굴 인식       | `/profile-images/{profileImageId}/verifications`                                                                                                                        | [-]                   |
-| 비전 모델     | 관상 계측       | `/face-analyses` ①                                                                                                                      | [-]                   |
-| 모델 미사용    | 궁합 채점 · 만세력 | `/face/compatibility`, `/saju/compatibility`, `/saju/readings` 계산부                                                                      | 모델 미사용 (200ms · 비용 0) |
+| 구분 | 기능군 | 대표 엔드포인트 | 모델 성격 |
+| --- | --- | --- | --- |
+| 페르소나 에이전트 | 페르소나 생성·학습 | `/persona/{buildId}/build-summary`<br>`/personas/{personaId}/trait-extractions`<br>`/personas/{personaId}/style-extractions`<br>`/chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts` | [-] |
+| 페르소나 에이전트 | 페르소나 대화 | `/persona/{buildId}/build-answers`<br>`/simulation-sessions/{sessionId}/runs`<br>`/practice-sessions/{sessionId}/messages`<br>`/chat-rooms/{roomId}/exit-delegations/{delegationId}/messages` | [-] |
+| 페르소나 에이전트 | 리포트 생성 | `/simulation-sessions/{sessionId}/reports`<br>`/face-compatibility-reports`<br>`/saju-compatibility-reports` | [-] |
+| 페르소나 에이전트 | 풀이·분석 | `/face-analyses` ②③<br>`/saju-readings` 해설부 | [-] |
+| 비전 모델 | 얼굴 인식 | `/profile-images/{profileImageId}/verifications` | [-] |
+| 비전 모델 | 관상 계측 | `/face-analyses` ① | [-] |
+| 모델 미사용 | 궁합 채점 · 만세력 | `/face/compatibility`<br>`/saju/compatibility`<br>`/saju/readings` 계산부 | 모델 미사용 (200ms · 비용 0) |
 
 추가적으로 본 서비스에서 발생할 수 있는 문제를 정의했습니다. 
 
