@@ -98,8 +98,21 @@ onboarding step에서 가치관 특성을 추출하기 위해 질문을 생성�
 <summary><b>Pydantic 모델 상세보기</b></summary>
 
 '''
+class QuestionRequest(BaseModel):
 
+    sessionId: int
+    memberId: int
+    questionNo: int
+    question: Optional[str] = None
+    answer: Optional[str] = None
+    followupQuestion: Optional[str] = None
+    followupAnswer: Optional[str] = None
 
+class QuestionResponse(BaseModel):
+
+    type: str
+    questionNo: Optional[int] = None
+    question: Optional[str] = None
 
 '''
 
