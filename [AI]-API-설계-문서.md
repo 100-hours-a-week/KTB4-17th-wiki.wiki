@@ -1,6 +1,6 @@
 
 작성일 : 2026년 09월 03일  
-수정일 : 2026년 09월 03일 
+수정일 : 2026년 09월 03일  
 작성자 : [lena.cho](https://github.com/HyeerinCho), [yuta.jeong](https://github.com/hrunj1230)
 
 > [!IMPORTANT]
@@ -91,14 +91,14 @@ class Speaker(str, Enum):
 ### 2-2) 사용자 페르소나
 사용자의 페르소나(특성)를 추출,생성하는 api 입니다.
 
-#### 2-2-1. 페르소나 추출 (onboarding step)
-onboarding step에서 가치관 특성을 추출하기 위해 질문을 생성하고 답변에 따른 페르소나를 채팅 내역과 함께 반환합니다.
+#### 2-2-1. 페르소나 온보딩 생성 (onboarding step)
+onboarding step에서 가치관 특성을 추출하기 위해 질문을 생성합니다.
 
 <details>
 <summary><b>Pydantic 모델 상세보기</b></summary>
 
 '''
-class OnboardingRequest:
+
 
 
 '''
