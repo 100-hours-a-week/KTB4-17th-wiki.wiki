@@ -594,6 +594,35 @@ medium 기준 각각 한달 약 37달러와 29달러로 한화 약 1.1만원 정
 
 따라서 Docker Compose를 사용하여 여러 컨테이너의 실행 방식과 네트워크, 환경변수 등의 설정을 하나의 파일로 정의하였다. 이를 통해 배포 시 동일한 설정을 반복해서 입력할 필요 없이 docker-compose 파일을 기반으로 일관된 설정으로 컨테이너를 실행할 수 있도록 구성하였다. (설정이 바뀔 때에도 용이하다)
 
+
+```yaml
+version:
+
+services:
+  backend:
+    image: <ECR_URI>/backend-17:<commit-sha> # 이미지 저장소는 ECR, 태그는 Git Commit SHA 사용
+    ports:
+      - "8080:8080" # 외부 요청은 백엔드 8080만 노출
+    restart: unless-stopped # 재시작 정책
+    env_file:
+      - .env # 노출 여부 구분 없이 전부 서버 내부 .env 파일로 관리
+    networks:
+      - app # 사용자 지정 브릿지 네트워크 
+  ai:
+    image: <ECR_URI>/ai-17:<commit-sha>
+    restart: unless-stopped
+    env_file:
+      - .env
+    networks:
+      - app
+
+networks:
+  app:
+    driver: bridge
+```
+
+
+
 <details>
 <summary><b>1.Network</b></summary>
 
