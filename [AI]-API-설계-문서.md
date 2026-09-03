@@ -97,9 +97,9 @@ onboarding step에서 가치관 특성을 추출하기 위해 질문을 생성�
 <details>
 <summary><b>Pydantic 모델 상세보기</b></summary>
 
-'''
+'''python
 class QuestionRequest(BaseModel):
-
+"""내부 스키마 설명"""
     sessionId: int
     memberId: int
     questionNo: int
