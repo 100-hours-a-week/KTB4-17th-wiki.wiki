@@ -11,7 +11,7 @@
 <details>
 <summary><b>1. EC2 + Docker Compose 기반 초기 배포 설계</b></summary>
 
-- [1. EC2 + Docker Compose 기반 초기 배포 설계](#1단계-ec2--docker-compose-기반-초기-배포-설계)
+- [1. EC2 + Docker Compose 기반 초기 배포 설계](#1단계-ec2+docker-compose-기반-초기-배포-설계)
   - [1-1. 초기 서비스 규모 정의](##1-1초기-서비스-규모-정의)
     -  예상 사용자 수
     -  예상 Peak Traffic
@@ -85,7 +85,7 @@
 
 
 ---
-# 1단계-ec2--docker-compose-기반-초기-배포-설계
+# 1단계-ec2+docker-compose-기반-초기-배포-설계
 
 ### 1-1. 예상 사용자수
 
@@ -595,8 +595,8 @@ medium 기준 각각 한달 약 37달러와 29달러로 한화 약 1.1만원 정
 
 
 ---
-## 1-3. Docker Compose 기반 배포 구조 설계
 
+## 1-2-docker-컨테이너-구성-설계
 ### **Docker compose를 사용하는 이유**
 
 배포를 빠르게 진행해야 하는 초반에 도커 이미지의 변경도 잦아질 것이다.
