@@ -697,8 +697,8 @@ Backend API Server
 
 | 엔드포인트 | 입력 기준 엔터티 | 결과 저장 엔터티 | 비고 |
 | --- | --- | --- | --- |
-| `/persona-builds/{buildId}/answers` | `PersonaBuild` | `PersonaBuild.input_data`, `status` | 질문 진행 상태 저장 방식은 백엔드와 확정 필요 |
-| `/persona-builds/{buildId}/summary` | `PersonaBuild` | `Persona`, `PersonaTrait` | 완료 시 `PersonaBuild.finished_at` 갱신 |
+| `/persona/{buildId}/build-answers` | `PersonaBuild` | `PersonaBuild.input_data`, `status` | 질문 진행 상태 저장 방식은 백엔드와 확정 필요 |
+| `/persona/{buildId}/build-summary` | `PersonaBuild` | `Persona`, `PersonaTrait` | 완료 시 `PersonaBuild.finished_at` 갱신 |
 | `/personas/{personaId}/trait-extractions` | `AiPracticeSession`, `AiPracticeChat` | `PersonaTrait` | 관찰 횟수는 `observation_count`에 반영 |
 | `/personas/{personaId}/style-extractions` | `PersonaBuild` + API 전송 원문 | `Persona` | 원문을 저장하려면 별도 정책 필요 |
 | `/profile-images/{profileImageId}/verifications` | `ProfileImage` | `ProfileImage.is_frontal`, `Member.face_verification_status` | 사진은 `image_key`로 참조 |
@@ -764,7 +764,7 @@ Backend                         AI API                         RDB
 
 ### 4-1) 페르소나 API
 
-#### - 엔드포인트 : `POST /ai/api/v1/persona-builds/500/answers`
+#### - 엔드포인트 : `POST /ai/api/v1/persona/500/build-answers`
 
 기능 : 첫 질문을 생성하거나 이전 답변을 판정하여 다음 기본 질문·추가 질문을 반환합니다.
 
@@ -795,7 +795,7 @@ Backend                         AI API                         RDB
 }
 ```
 
-#### - 엔드포인트 : `POST /ai/api/v1/persona-builds/500/summary`
+#### - 엔드포인트 : `POST /ai/api/v1/persona/500/build-summary`
 
 기능 : 완료된 페르소나 문답을 시스템 프롬프트, 성향 요약과 특성 후보로 변환합니다.
 
