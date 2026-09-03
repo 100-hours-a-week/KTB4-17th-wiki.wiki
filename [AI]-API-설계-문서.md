@@ -27,9 +27,8 @@
 | POST | `/ai/api/v1/persona` | MBTI·라이프스타일·가치관·말투를 조합해 하나의 페르소나를 생성·학습 |
 | POST | `/ai/api/v1/persona/traits/extract` | 연습 대화에서 사용자의 성향·관심사 특성 후보를 추출 |
 | POST | `/ai/api/v1/persona/style/extract` | 카카오톡 내보내기 파일에서 사용자의 말투 프로필을 추출 |
-| GET·DELETE | `/ai/api/v1/persona/traits` | 저장된 사용자 특성을 조회하거나 삭제 |
 | POST | `/ai/api/v1/photos/verify` | 대표 사진의 정면 여부를 판정 |
-| POST | `/ai/api/v1/simulation` | 두 페르소나 간 8라운드 AI 가상 소개팅을 실행 |
+| POST | `/ai/api/v1/simulation` | 두 페르소나 간 10라운드 AI 가상 소개팅을 실행 |
 | POST | `/ai/api/v1/simulation/{sessionId}/report` | 가상 소개팅 대화를 분석해 궁합 리포트를 생성 |
 | POST | `/ai/api/v1/practice/sessions/{sessionId}/messages` | 상대 페르소나가 사용자의 연습 대화 메시지에 응답 |
 | POST | `/ai/api/v1/chats/{roomId}/exit-delegation/drafts` | 관계를 마무리하기 위한 메시지 초안 3개를 생성 |
@@ -37,8 +36,6 @@
 | POST | `/ai/api/v1/face/analyses` | 얼굴 이미지의 Vision 계측 결과를 기반으로 관상을 분석하고 풀이를 생성 |
 | POST | `/ai/api/v1/face/analyses/{analysisId}/reinterpret` | 저장된 얼굴 계측값을 기반으로 관상 해석·풀이를 재생성 |
 | POST | `/ai/api/v1/saju/readings` | 생년월일시분을 기반으로 사주를 구성하고 운세를 풀이 |
-| POST | `/ai/api/v1/face/compatibility` | 최대 50명의 후보에 대해 관상 궁합 점수를 계산 |
-| POST | `/ai/api/v1/saju/compatibility` | 최대 50명의 후보에 대해 사주 궁합 점수를 계산 |
 | POST | `/ai/api/v1/face/compatibility/report` | 관상 궁합 결과를 기반으로 3문단의 궁합 리포트를 생성 |
 | POST | `/ai/api/v1/saju/compatibility/report` | 사주 궁합 결과를 기반으로 3문단의 궁합 리포트를 생성 |
 | GET | `/ai/api/v1/jobs/{jobId}` | 비동기 작업의 상태와 결과를 조회 |
@@ -54,7 +51,6 @@
 - ElementRelation : 관상 궁합, 사주 궁합
 - ConfidenceLevel : 가치관 특성 요약, 말투 추출
 - Speaker : 시뮬레이션, 연습 대화, 대화 정리
-- Grade : 시뮬 리포트
 
 <details>
 <summary><b>Pydantic 모델 상세보기</b></summary>
@@ -71,7 +67,7 @@ class Element(str, Enum):
     WATER = "WATER"
 
 
-class CompatRelation(str, Enum):
+class ElementRelation(str, Enum):
     GENERATED_BY = "GENERATED_BY"      # 피생 · 90
     GENERATING = "GENERATING"          # 상생 · 85
     SAME = "SAME"                      # 비화 · 70
@@ -85,71 +81,10 @@ class ConfidenceLevel(str, Enum):
     HIGH = "HIGH"
 
 
-class ImageMimeType(str, Enum):
-    JPEG = "image/jpeg"
-    PNG = "image/png"
-    HEIC = "image/heic"
-    HEIF = "image/heif"
-
-
 class Speaker(str, Enum):
     ME = "ME"
     PARTNER = "PARTNER"
 
-
-class FacePart(str, Enum):
-    FOREHEAD = "FOREHEAD"
-    EYES = "EYES"
-    EYEBROWS = "EYEBROWS"
-    NOSE = "NOSE"
-    MOUTH = "MOUTH"
-    JAW = "JAW"
-
-
-class JobStatus(str, Enum):
-    QUEUED = "QUEUED"
-    RUNNING = "RUNNING"
-    SUCCEEDED = "SUCCEEDED"
-    FAILED = "FAILED"
-    CANCELED = "CANCELED"
-
-
-class ErrorCode(str, Enum):
-    MODEL_TIMEOUT = "MODEL_TIMEOUT"
-    TRAIT_DICTIONARY_EMPTY = "TRAIT_DICTIONARY_EMPTY"   # 400
-    CONTENT_TOO_SHORT = "CONTENT_TOO_SHORT"             # 422
-    FACE_NOT_DETECTED = "FACE_NOT_DETECTED"             # 422
-    IMAGE_TOO_LARGE = "IMAGE_TOO_LARGE"
-    UNSUPPORTED_FORMAT = "UNSUPPORTED_FORMAT"
-    SAFETY_BLOCKED = "SAFETY_BLOCKED"
-
-
-class Feature(str, Enum):
-    ONBOARDING = "ONBOARDING"
-    PERSONA = "PERSONA"
-    TRAIT = "TRAIT"
-    STYLE = "STYLE"
-    PHOTO = "PHOTO"
-    SIMULATION = "SIMULATION"
-    PRACTICE = "PRACTICE"
-    EXIT = "EXIT"
-    FACE = "FACE"
-    SAJU = "SAJU"
-    COMPAT = "COMPAT"
-
-
-class Stage(str, Enum):
-    FACE_VISION = "FACE_VISION"
-    FACE_INTERPRET = "FACE_INTERPRET"
-    FACE_READING = "FACE_READING"
-    SAJU_COMPUTE = "SAJU_COMPUTE"
-    SAJU_NARRATE = "SAJU_NARRATE"
-
-
-class SafetyVerdict(str, Enum):
-    PASS = "PASS"
-    BLOCKED = "BLOCKED"
-    FLAGGED = "FLAGGED"
 ```
 
 </details>
