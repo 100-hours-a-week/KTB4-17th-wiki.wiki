@@ -396,8 +396,6 @@ V1에서는 프로필 이미지와 채팅 중 전송되는 이미지를 저장�
 
 </details>
 
-
----
 <details>
 <summary><b>Cloud Front를 사용한 이유</b></summary>
 
@@ -499,7 +497,7 @@ medium 기준 각각 한달 약 37달러와 29달러로 한화 약 1.1만원 정
    * pro의 요금이 1.5달러이고 50TB라는 전송량이 있기 때문에 5TB기준으로 별도의 과금은 되지 않음.
 
 출처 : https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html?refid=6a2236c1-f996-415b-917a-ddc149c871f1#usage-allowance
-
+</details>
 ---
 ## 1-2. Docker 컨테이너 구성 설계
 
