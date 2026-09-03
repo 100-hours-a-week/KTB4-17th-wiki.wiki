@@ -21,10 +21,6 @@
 ## 1. API 엔드포인트 목록
 
 | HTTP Method | 엔드포인트 | 기능 설명 |
-| --- | --- | --- |
-# AI API 전체 목록
-
-| HTTP Method | 엔드포인트 | 기능 설명 |
 |---|---|---|
 | POST | `/ai/api/v1/onboarding/answers` | 사용자 답변을 판정하고 다음 온보딩 질문을 반환 |
 | POST | `/ai/api/v1/onboarding/summary` | 온보딩 10문항의 답변을 최대 5개의 가치관·성향 특성으로 요약 |
@@ -54,22 +50,106 @@
 
 여러 API에서 공통으로 사용하는 기준 값(Enum) 목록입니다.
 
-- 항목 A
-- 항목 B
-- 항목 C
+- Element : 관상, 사주, 궁합 채점, 궁합 리포트
+- ElementRelation : 관상 궁합, 사주 궁합
+- ConfidenceLevel : 가치관 특성 요약, 말투 추출
+- Speaker : 시뮬레이션, 연습 대화, 대화 정리
+- Grade : 시뮬 리포트
 
 <details>
 <summary><b>Pydantic 모델 상세보기</b></summary>
 
 ```python
-class SomeType(str, Enum):
-    VALUE_A = "VALUE_A"
-    VALUE_B = "VALUE_B"
+# ─────────────────────────────────────────────
+# 1. 공통 Enum
+# ─────────────────────────────────────────────
+class Element(str, Enum):
+    WOOD = "WOOD"
+    FIRE = "FIRE"
+    EARTH = "EARTH"
+    METAL = "METAL"
+    WATER = "WATER"
 
 
-class Gender(str, Enum):
-    MALE = "MALE"
-    FEMALE = "FEMALE"
+class CompatRelation(str, Enum):
+    GENERATED_BY = "GENERATED_BY"      # 피생 · 90
+    GENERATING = "GENERATING"          # 상생 · 85
+    SAME = "SAME"                      # 비화 · 70
+    CONTROLLING = "CONTROLLING"        # 상극 · 55
+    CONTROLLED_BY = "CONTROLLED_BY"    # 피극 · 45
+
+
+class ConfidenceLevel(str, Enum):
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
+
+
+class ImageMimeType(str, Enum):
+    JPEG = "image/jpeg"
+    PNG = "image/png"
+    HEIC = "image/heic"
+    HEIF = "image/heif"
+
+
+class Speaker(str, Enum):
+    ME = "ME"
+    PARTNER = "PARTNER"
+
+
+class FacePart(str, Enum):
+    FOREHEAD = "FOREHEAD"
+    EYES = "EYES"
+    EYEBROWS = "EYEBROWS"
+    NOSE = "NOSE"
+    MOUTH = "MOUTH"
+    JAW = "JAW"
+
+
+class JobStatus(str, Enum):
+    QUEUED = "QUEUED"
+    RUNNING = "RUNNING"
+    SUCCEEDED = "SUCCEEDED"
+    FAILED = "FAILED"
+    CANCELED = "CANCELED"
+
+
+class ErrorCode(str, Enum):
+    MODEL_TIMEOUT = "MODEL_TIMEOUT"
+    TRAIT_DICTIONARY_EMPTY = "TRAIT_DICTIONARY_EMPTY"   # 400
+    CONTENT_TOO_SHORT = "CONTENT_TOO_SHORT"             # 422
+    FACE_NOT_DETECTED = "FACE_NOT_DETECTED"             # 422
+    IMAGE_TOO_LARGE = "IMAGE_TOO_LARGE"
+    UNSUPPORTED_FORMAT = "UNSUPPORTED_FORMAT"
+    SAFETY_BLOCKED = "SAFETY_BLOCKED"
+
+
+class Feature(str, Enum):
+    ONBOARDING = "ONBOARDING"
+    PERSONA = "PERSONA"
+    TRAIT = "TRAIT"
+    STYLE = "STYLE"
+    PHOTO = "PHOTO"
+    SIMULATION = "SIMULATION"
+    PRACTICE = "PRACTICE"
+    EXIT = "EXIT"
+    FACE = "FACE"
+    SAJU = "SAJU"
+    COMPAT = "COMPAT"
+
+
+class Stage(str, Enum):
+    FACE_VISION = "FACE_VISION"
+    FACE_INTERPRET = "FACE_INTERPRET"
+    FACE_READING = "FACE_READING"
+    SAJU_COMPUTE = "SAJU_COMPUTE"
+    SAJU_NARRATE = "SAJU_NARRATE"
+
+
+class SafetyVerdict(str, Enum):
+    PASS = "PASS"
+    BLOCKED = "BLOCKED"
+    FLAGGED = "FLAGGED"
 ```
 
 </details>
