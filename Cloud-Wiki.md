@@ -183,7 +183,7 @@
 </details>
 
 <details>
-<summary>시장조사</summary>
+<summary><b>시장조사</b></summary>
 
 - 사용 연령대 : 25-44세가 데이팅 앱의 83~95%임.
 - 대부분은 직장인이기 때문에 피크 타임 평일 9-6시 제외.
