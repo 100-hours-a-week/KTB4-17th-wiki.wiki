@@ -30,9 +30,8 @@
 페르소나 생성·학습 | 페르소나 | 유저 | POST | /persona | body | MBTI·라이프스타일·가치관·말투를 하나의 페르소나로 조립합니다. | 비동기 · 30~90초
 대화 기반 특성 추출 | 페르소나 | 시스템 | POST | /persona/traits/extract | body | 연습 대화에서 성향·관심사 특성 후보를 뽑습니다. | 비동기 · 10~30초 · 연습 대화 종료 시
 카카오톡 말투 추출 | 페르소나 | 유저 | POST | /persona/style/extract | body | 카카오톡 내보내기 파일에서 말투 프로필을 뽑습니다. | 비동기 · 30~120초
-페르소나 특성 조회·삭제 | 페르소나 | 유저 | GET·DELETE | ~~/persona/traits~~ | — | 저장된 특성을 읽고 지웁니다. | 백엔드 CRUD. AI 범위 아님
 대표 사진 정면 인식 | 사진 | 유저 | POST | /photos/verify | body | 대표 사진이 정면인지 판정합니다. | 동기 · 2~5초 · passed 불리언
-AI 가상 소개팅 | 시뮬레이션 | 유저 | POST | /simulation | body | 두 페르소나가 8라운드 자동 대화합니다. | 비동기 · SSE · 30~60초
+AI 가상 소개팅 | 시뮬레이션 | 유저 | POST | /simulation | body | 두 페르소나가 10라운드 자동 대화합니다. | 비동기 · SSE · 30~60초
 시뮬 리포트 생성 | 시뮬레이션 | 유저 | POST | /simulation/{sessionId}/report | sessionId, body | 소개팅 대화를 분석해 궁합 리포트를 만듭니다. | 비동기 · 10~20초
 연습 대화 1턴 | 연습대화 | 유저 | POST | /practice/sessions/{sessionId}/messages | sessionId, body | 상대 페르소나가 사용자 메시지에 답합니다. | 동기 · 15초
 대화 정리 초안 | 대화정리 | 유저 | POST | /chats/{roomId}/exit-delegation/drafts | roomId, body | 관계를 마무리할 문장 3개를 만듭니다. | 비동기 · 5~15초 · 번호만 붙은 문장 3개
@@ -40,8 +39,6 @@ AI 가상 소개팅 | 시뮬레이션 | 유저 | POST | /simulation | body | 두
 관상 분석 | 관상 | 유저 | POST | /face/analyses | body | Vision 계측 → 해석 → 풀이 3단계를 실행합니다. | 비동기 · 20~40초
 관상 재해석 | 관상 | 백엔드 | POST | /face/analyses/{analysisId}/reinterpret | analysisId, body | 저장된 계측값으로 해석·풀이만 다시 만듭니다. | 비동기 · 10~20초 · Vision 미실행
 사주 풀이 | 사주 | 유저 | POST | /saju/readings | body | 생년월일시분으로 사주를 세우고 운세를 풀이합니다. | 비동기 · 10~20초 · 음력·윤달 지원
-관상 궁합 채점 | 궁합 | 유저 | POST | /face/compatibility | body | 후보 최대 50명의 관상 궁합 점수를 매깁니다. | 동기 · 200ms · LLM 미사용
-사주 궁합 채점 | 궁합 | 유저 | POST | /saju/compatibility | body | 후보 최대 50명의 사주 궁합 점수를 매깁니다. | 동기 · 200ms · LLM 미사용
 관상 궁합 리포트 | 궁합 | 유저 | POST | /face/compatibility/report | body | 두 사람의 관상 궁합을 3문단 해설로 풀어씁니다. | 비동기 · 10~20초
 사주 궁합 리포트 | 궁합 | 유저 | POST | /saju/compatibility/report | body | 두 사람의 사주 궁합을 3문단 해설로 풀어씁니다. | 비동기 · 10~20초
 작업 상태 조회 | 공통 | 백엔드 | GET | /jobs/{jobId} | jobId | 비동기 작업 상태와 결과를 조회합니다. | 동기
