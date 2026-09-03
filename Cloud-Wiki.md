@@ -103,7 +103,7 @@
             = 1775 * 6.08 * 50 / 86400 = 6.245
 ```
 <details>
-<summary><h3>예상 유저 흐름</h3></summary>
+<summary><b>예상 유저 흐름</b></summary>
 
 ```
 유저 목록 조회 4회 (10명씩 페이지네이션 했다고 가정 총 40명을 스와이프 함)
@@ -304,11 +304,10 @@
 ---
 
 ### 1-4. 서버 구성요소
-<img width="1246" height="942" alt="image" src="https://github.com/user-attachments/assets/41c8ed7b-304e-4f31-adab-d1ae84ad3c05" />
-
+<img width="700" alt="image" src="https://github.com/user-attachments/assets/41c8ed7b-304e-4f31-adab-d1ae84ad3c05" />
 
 <details>
-<summary><b>서버 분리 이유</b></summary>
+<summary><b>서버 분리 이유 (서버리스,lamdba고려)</b></summary>
 
 <br>
 
