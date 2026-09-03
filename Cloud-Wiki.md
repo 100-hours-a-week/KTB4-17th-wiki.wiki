@@ -406,7 +406,7 @@ medium 기준 각각 한달 약 37달러와 29달러로 한화 약 1.1만원 정
 <img width="948" height="778" alt="image" src="https://github.com/user-attachments/assets/f82c08be-b2a6-443c-9cfc-d3ad373b6574" />
 
 
-<details>
+
 <summary>컨테이너 사용이유 : 가상화</summary>
 
 1. 컨테이너 왜 써야할까? : 현재 인프라 비용이 한정적인 상태라 최대한 주어진 서버 자원을 효율적으로 다 써야 하는 상황이다.여러대의 EC2를 띄워서 자원이 남는 경우를 원하지 않는다. 하나의 서버안에 여러개의 컨테이너를 넣어서 최대한 사용하고 싶어서 사용했다.
