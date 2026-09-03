@@ -23,8 +23,8 @@
 
 </details>
 
+<details>
 <summary><b>2. CI 지속적 통합 파이프라인 설계</b></summary>
-
 - [2-1. CI 도구 선택 및 필요성](#2-1-ci-도구-선택-및-필요성)
 - [2-2. CI Trigger 정책 설계](#2-2-ci-trigger-정책-설계)
 - [2-3. CI Pipeline 설계](#2-3-ci-pipeline-설계)
