@@ -97,7 +97,7 @@ onboarding step에서 가치관 특성을 추출하기 위해 질문을 생성�
 <details>
 <summary><b>Pydantic 모델 상세보기</b></summary>
 
-'''python
+```python
 class QuestionRequest(BaseModel):
 """내부 스키마 설명"""
     sessionId: int
@@ -114,11 +114,26 @@ class QuestionResponse(BaseModel):
     questionNo: Optional[int] = None
     question: Optional[str] = None
 
-'''
+```
 
 </details>
 
+```python
+class UserData(BaseModel):
+    """모델 설명"""
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
 
+    id: int = Field(
+        ...,
+        description="사용자 테이블의 PK (snowflake)",
+        json_schema_extra={"example": 123456789},
+    )
+    nickname: str = Field(
+        min_length=2,
+        max_length=10,
+        description="닉네임 (2-10자, 공백 및 특수문자 금지)",
+    )
+```
 
 
 
