@@ -1,6 +1,8 @@
 
 ### [서비스 바로가기](여기에_서비스_URL_삽입)
 [AI Repository](여기에_AI_레포_URL_삽입)
+[![서비스 바로가기](https://img.shields.io/badge/서비스_바로가기-FFC0CB?style=for-the-badge)](여기에_서비스_URL_삽입)
+[![AI Repository](https://img.shields.io/badge/Cloud_Repository-FFC0CB?style=for-the-badge&logo=github)](여기에_클라우드_레포_URL_삽입)
 
 <br />
 
