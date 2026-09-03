@@ -4,8 +4,7 @@
 작성자 : [lena.cho](https://github.com/HyeerinCho), [yuta.jeong](https://github.com/hrunj1230)
 
 > [!IMPORTANT]
-> YYYY/MM/DD 업데이트  
-> (수정) [API 엔드포인트 목록](#1-api-엔드포인트-목록) 변경 사유 요약
+> 
 
 ---
 
@@ -22,9 +21,7 @@
 
 | HTTP Method | 엔드포인트 | 기능 설명 |
 |---|---|---|
-| POST | `/ai/api/v1/onboarding/answers` | 사용자 답변을 판정하고 다음 온보딩 질문을 반환 |
-| POST | `/ai/api/v1/onboarding/summary` | 온보딩 10문항의 답변을 최대 5개의 가치관·성향 특성으로 요약 |
-| POST | `/ai/api/v1/persona` | MBTI·라이프스타일·가치관·말투를 조합해 하나의 페르소나를 생성·학습 |
+| POST | `/ai/api/v1/persona/onboarding` | 사용자 답변을 판정하고 다음 온보딩 질문을 여부와 종료시 최종 페르소나를 반환 |
 | POST | `/ai/api/v1/persona/traits/extract` | 연습 대화에서 사용자의 성향·관심사 특성 후보를 추출 |
 | POST | `/ai/api/v1/persona/style/extract` | 카카오톡 내보내기 파일에서 사용자의 말투 프로필을 추출 |
 | POST | `/ai/api/v1/photos/verify` | 대표 사진의 정면 여부를 판정 |
@@ -90,6 +87,41 @@ class Speaker(str, Enum):
 </details>
 
 ---
+
+### 2-2) 사용자 페르소나
+사용자의 페르소나(특성)를 추출,생성하는 api 입니다.
+
+#### 2-2-1. 페르소나 추출 (onboarding step)
+onboarding step에서 가치관 특성을 추출하기 위해 질문을 생성하고 답변에 따른 페르소나를 채팅 내역과 함께 반환합니다.
+
+<details>
+<summary><b>Pydantic 모델 상세보기</b></summary>
+
+'''
+class OnboardingRequest:
+
+
+'''
+
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ### 2-2) {도메인 이름}
 
