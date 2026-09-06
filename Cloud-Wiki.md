@@ -7,7 +7,7 @@
 
 ## 목차
 
-1. [[EC2 Docker Compose 기반 초기 배포 설계|1. EC2 Docker Compose 기반 초기 배포 설계]]
+1. [[EC2 + Docker Compose 기반 초기 배포 설계|1. EC2 Docker Compose 기반 초기 배포 설계]]
 2. [[CI 지속적 통합 파이프라인 설계|2. CI 지속적 통합 파이프라인 설계]]
 3. [[CD 지속적 배포 파이프라인 설계|3. CD 지속적 배포 파이프라인 설계]]
 
