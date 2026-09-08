@@ -409,6 +409,7 @@
 
 2. Vision <br/>
 2-1. 정면인식
+
 - Open - Mediapipe(face Mesh)
 
 2-2. 관상
