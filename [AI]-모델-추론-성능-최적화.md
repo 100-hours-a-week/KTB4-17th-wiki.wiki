@@ -338,112 +338,63 @@
 
 ## 4. 최적화 적용 후의 기대 성능 지표
 
-> 아래 수치는 §1-5의 **동일 측정 조건**에서 비교합니다. 조건이 다른 측정치는 개선 근거로 인정하지 않습니다.
+> §1-5와 **같은 조건**에서만 비교한다. `[-]`는 측정 후 채운다. 품질이 §1-4 하한 아래로 떨어지면 그 기법은 채택하지 않는다.
 
-### 4-1) 페르소나 에이전트
+먼저 이 네 줄만 본다.
 
-| 엔드포인트 | 지표 | 최적화 전 | 최적화 후(기대) | 개선율 | 적용 기법 |
-| --- | --- | ---: | ---: | ---: | --- |
-| `/personas/{personaId}/style-extractions` | p95 지연 · 입력 토큰 | [-] | [-] | [-] | 입력 축소 |
-| `/personas/{personaId}/trait-extractions` | p95 지연 · 입력 토큰 | [-] | [-] | [-] | 입력 축소 |
-| `/persona/{buildId}/build-summary` | 총 처리 시간 · 캐시 적중률 | [-] | [-] | [-] | 병렬화 · 캐싱 |
-| `/persona/{buildId}/build-answers` | p95 지연 | [-] | [-] | [-] | 프롬프트 최적화 |
-| `/practice-sessions/.../messages` | TTFT · p95 | [-] | [-] | [-] | 입력 축소 · 스트리밍 |
-| `/simulation-sessions/{sessionId}/runs` | 라운드당 지연 · TTFT | [-] | [-] | [-] | 병렬 · 스트리밍 |
-| `/chat-rooms/.../exit-delegations/.../drafts` | p95 지연 | [-] | [-] | [-] | 입력 축소 |
-| `/chat-rooms/.../exit-delegations/.../messages` | p95 지연 | [-] | [-] | [-] | 프롬프트 최적화 |
-| `/simulation-sessions/{sessionId}/reports` | 첫 생성 p95 · 재조회 p95 · 재생성률 | [-] | [-] | [-] | 정본 저장 · 멱등 생성 |
-| `/face-compatibility-reports` | 첫 생성 p95 · 재조회 p95 · 재생성률 | [-] | [-] | [-] | 정본 저장 · GET/POST 분리 |
-| `/saju-compatibility-reports` | 첫 생성 p95 · 재조회 p95 · 재생성률 | [-] | [-] | [-] | 정본 저장 · GET/POST 분리 |
-| `/saju-readings` | 총 처리 시간 | [-] | [-] | [-] | 사전 연산 재사용 |
+| 우선 지표 | 대상 | 합격 기준 |
+| --- | --- | --- |
+| TTFT | 연습 대화 · 가상 소개팅 | 첫 반응이 멈추지 않을 것 |
+| 재생성률 | 시뮬 · 궁합 리포트 | 재조회에서 LLM 호출 0 |
+| 모델 크기 · GPU 메모리 | 자체 서빙 LLM · 비전 | 인스턴스 단가가 줄 것 |
+| P1·P3 / 리포트 서술 품질 / 정면 정확도 | 품질 가드 | 하한 유지 |
 
-자체 서빙 LLM도 비전과 같이 **경량화 · HW 가속**을 본다. 위 표는 기능 e2e이고, 아래는 `model-serving` 레이어다. 스트리밍의 추론 시간은 TTFT다. 리포트는 **첫 생성**만 넣는다.
+### 4-1) 기능 응답 — 사용자가 기다리는 시간
 
-| 엔드포인트 | 지표 | 최적화 전 | 최적화 후(기대) | 개선율 | 적용 기법 |
-| --- | --- | ---: | ---: | ---: | --- |
-| `/persona/{buildId}/build-answers` | 추론 시간 | [-] | [-] | [-] | 경량화 · HW 가속 |
-| `/persona/{buildId}/build-answers` | 처리량(RPS) | [-] | [-] | [-] | 배치 · 경량화 |
-| `/persona/{buildId}/build-answers` | 모델 크기 | [-] | [-] | [-] | 양자화 |
-| `/persona/{buildId}/build-answers` | P1·P3 | [-] | [-] | 하락 [-] 이내 | (회귀 감시) |
-| `/persona/{buildId}/build-summary` | 추론 시간 | [-] | [-] | [-] | 경량화 · HW 가속 |
-| `/persona/{buildId}/build-summary` | 처리량(RPS) | [-] | [-] | [-] | 배치 · 경량화 |
-| `/persona/{buildId}/build-summary` | 모델 크기 | [-] | [-] | [-] | 양자화 |
-| `/persona/{buildId}/build-summary` | P2·P3 | [-] | [-] | 하락 [-] 이내 | (회귀 감시) |
-| `/personas/{personaId}/trait-extractions` | 추론 시간 | [-] | [-] | [-] | 경량화 · HW 가속 |
-| `/personas/{personaId}/trait-extractions` | 처리량(RPS) | [-] | [-] | [-] | 배치 · 경량화 |
-| `/personas/{personaId}/trait-extractions` | 모델 크기 | [-] | [-] | [-] | 양자화 |
-| `/personas/{personaId}/trait-extractions` | 추출 정확도 | [-] | [-] | 하락 [-] 이내 | (회귀 감시) |
-| `/personas/{personaId}/style-extractions` | 추론 시간 | [-] | [-] | [-] | 경량화 · HW 가속 |
-| `/personas/{personaId}/style-extractions` | 처리량(RPS) | [-] | [-] | [-] | 배치 · 경량화 |
-| `/personas/{personaId}/style-extractions` | 모델 크기 | [-] | [-] | [-] | 양자화 |
-| `/personas/{personaId}/style-extractions` | 추출 정확도 | [-] | [-] | 하락 [-] 이내 | (회귀 감시) |
-| `/practice-sessions/{sessionId}/messages` | 추론 시간(TTFT) | [-] | [-] | [-] | 경량화 · HW 가속 |
-| `/practice-sessions/{sessionId}/messages` | 처리량(RPS) · 초당 출력 토큰 | [-] | [-] | [-] | 배치 · 경량화 |
-| `/practice-sessions/{sessionId}/messages` | 모델 크기 | [-] | [-] | [-] | 양자화 |
-| `/practice-sessions/{sessionId}/messages` | P1·P3 | [-] | [-] | 하락 [-] 이내 | (회귀 감시) |
-| `/simulation-sessions/{sessionId}/runs` | 추론 시간(TTFT) | [-] | [-] | [-] | 경량화 · HW 가속 |
-| `/simulation-sessions/{sessionId}/runs` | 처리량(RPS) · 초당 출력 토큰 | [-] | [-] | [-] | 배치 · 경량화 |
-| `/simulation-sessions/{sessionId}/runs` | 모델 크기 | [-] | [-] | [-] | 양자화 |
-| `/simulation-sessions/{sessionId}/runs` | P1·P3 | [-] | [-] | 하락 [-] 이내 | (회귀 감시) |
-| `/chat-rooms/.../exit-delegations/.../drafts` | 추론 시간 | [-] | [-] | [-] | 경량화 · HW 가속 |
-| `/chat-rooms/.../exit-delegations/.../drafts` | 처리량(RPS) | [-] | [-] | [-] | 배치 · 경량화 |
-| `/chat-rooms/.../exit-delegations/.../drafts` | 모델 크기 | [-] | [-] | [-] | 양자화 |
-| `/chat-rooms/.../exit-delegations/.../drafts` | P1·P3 | [-] | [-] | 하락 [-] 이내 | (회귀 감시) |
-| `/chat-rooms/.../exit-delegations/.../messages` | 추론 시간 | [-] | [-] | [-] | 경량화 · HW 가속 |
-| `/chat-rooms/.../exit-delegations/.../messages` | 처리량(RPS) | [-] | [-] | [-] | 배치 · 경량화 |
-| `/chat-rooms/.../exit-delegations/.../messages` | 모델 크기 | [-] | [-] | [-] | 양자화 |
-| `/chat-rooms/.../exit-delegations/.../messages` | P1·P3 | [-] | [-] | 하락 [-] 이내 | (회귀 감시) |
-| `/simulation-sessions/{sessionId}/reports` | 추론 시간 (첫 생성) | [-] | [-] | [-] | 경량화 · HW 가속 |
-| `/simulation-sessions/{sessionId}/reports` | 처리량(RPS) (첫 생성) | [-] | [-] | [-] | 배치 · 경량화 |
-| `/simulation-sessions/{sessionId}/reports` | 모델 크기 | [-] | [-] | [-] | 양자화 |
-| `/simulation-sessions/{sessionId}/reports` | 리포트 서술 품질 | [-] | [-] | 하락 [-] 이내 | (회귀 감시) |
-| `/face-compatibility-reports` | 추론 시간 (첫 생성) | [-] | [-] | [-] | 경량화 · HW 가속 |
-| `/face-compatibility-reports` | 처리량(RPS) (첫 생성) | [-] | [-] | [-] | 배치 · 경량화 |
-| `/face-compatibility-reports` | 모델 크기 | [-] | [-] | [-] | 양자화 |
-| `/face-compatibility-reports` | 리포트 서술 품질 | [-] | [-] | 하락 [-] 이내 | (회귀 감시) |
-| `/saju-compatibility-reports` | 추론 시간 (첫 생성) | [-] | [-] | [-] | 경량화 · HW 가속 |
-| `/saju-compatibility-reports` | 처리량(RPS) (첫 생성) | [-] | [-] | [-] | 배치 · 경량화 |
-| `/saju-compatibility-reports` | 모델 크기 | [-] | [-] | [-] | 양자화 |
-| `/saju-compatibility-reports` | 리포트 서술 품질 | [-] | [-] | 하락 [-] 이내 | (회귀 감시) |
-| `/saju-readings` (해설부) | 추론 시간 | [-] | [-] | [-] | 경량화 · HW 가속 |
-| `/saju-readings` (해설부) | 처리량(RPS) | [-] | [-] | [-] | 배치 · 경량화 |
-| `/saju-readings` (해설부) | 모델 크기 | [-] | [-] | [-] | 양자화 |
-| `/saju-readings` (해설부) | 리포트 서술 품질 | [-] | [-] | 하락 [-] 이내 | (회귀 감시) |
+| 기능 | 엔드포인트 | 지표 | 전 | 후 | 기법 |
+| --- | --- | --- | ---: | ---: | --- |
+| 말투 추출 | `/personas/{personaId}/style-extractions` | p95 | [-] | [-] | 입력 축소 |
+| 특성 추출 | `/personas/{personaId}/trait-extractions` | p95 | [-] | [-] | 입력 축소 |
+| 페르소나 요약 | `/persona/{buildId}/build-summary` | p95 | [-] | [-] | 병렬 |
+| 온보딩 문답 | `/persona/{buildId}/build-answers` | p95 | [-] | [-] | 프롬프트 축소 |
+| 연습 대화 | `/practice-sessions/{sessionId}/messages` | TTFT | [-] | [-] | 스트리밍 |
+| 가상 소개팅 | `/simulation-sessions/{sessionId}/runs` | TTFT | [-] | [-] | 스트리밍 |
+| 정리 초안 | `/chat-rooms/.../drafts` | p95 | [-] | [-] | 입력 축소 |
+| 정리 발신 | `/chat-rooms/.../messages` | p95 | [-] | [-] | 프롬프트 축소 |
+| 시뮬 리포트 첫 생성 | `/simulation-sessions/{sessionId}/reports` | p95 | [-] | [-] | 정본 저장 |
+| 관상 궁합 첫 생성 | `/face-compatibility-reports` | p95 | [-] | [-] | 정본 저장 |
+| 사주 궁합 첫 생성 | `/saju-compatibility-reports` | p95 | [-] | [-] | 정본 저장 |
+| 리포트 재조회 (3종) | DB GET | p95 · 재생성률 | [-] | [-] | GET만, LLM 없음 |
+| 사주 해설 | `/saju-readings` | p95 | [-] | [-] | 사전 연산 |
 
-> 같은 `model-serving` LLM을 쓰면 **모델 크기**는 레인(`llm-interactive` / `llm-batch`)별로 한 값만 채운다. 엔드포인트마다 다른 숫자가 나오면 모델이 갈라진 것이다. 품질 행이 허용 하한 아래로 떨어지면 해당 경량화·가속은 채택하지 않는다(§1-4).
+### 4-2) 자체 서빙 — 경량화 · HW 가속
 
-### 4-2) 비전 모델
+엔드포인트가 아니라 **모델을 나누는 단위**로 잰다. 같은 레인이면 모델 크기는 한 값이다.
 
-| 엔드포인트 | 지표 | 최적화 전 | 최적화 후(기대) | 개선율 | 적용 기법 |
-| --- | --- | ---: | ---: | ---: | --- |
-| `/profile-images/{profileImageId}/verifications` | 추론 시간 | [-] | [-] | [-] | 경량화 · HW 가속 |
-| `/profile-images/{profileImageId}/verifications` | 전처리 시간 | [-] | [-] | [-] | I/O 최적화 |
-| `/profile-images/{profileImageId}/verifications` | 처리량(RPS) | [-] | [-] | [-] | 배치 |
-| `/profile-images/{profileImageId}/verifications` | 모델 크기 | [-] | [-] | [-] | 양자화 |
-| `/profile-images/{profileImageId}/verifications` | 정확도 | [-] | [-] | 하락 [-] 이내 | (회귀 감시) |
-| `/face-analyses` ① | 추론 시간 | [-] | [-] | [-] | 경량화 · HW 가속 |
-| `/face-analyses` ① | 처리량(RPS) | [-] | [-] | [-] | 배치 |
-| `/face-analyses` ① | 계측 안정성 | [-] | [-] | 유지 | (회귀 감시) |
+| 서빙 단위 | 대상 기능 | 지표 | 전 | 후 | 기법 |
+| --- | --- | --- | ---: | ---: | --- |
+| `llm-interactive` | 연습 · 문답 · 시뮬 · 정리 발신 | TTFT · 처리량 · 모델 크기 | [-] | [-] | 경량화 · HW 가속 |
+| `llm-interactive` | 위와 같음 | P1·P3 | [-] | 하락 [-] 이내 | 회귀 감시 |
+| `llm-batch` | 추출 · 요약 · 리포트 첫 생성 · 사주 해설 | 추론 시간 · 처리량 · 모델 크기 | [-] | [-] | 경량화 · HW 가속 |
+| `llm-batch` | 위와 같음 | 추출 정확도 · 리포트 서술 품질 | [-] | 하락 [-] 이내 | 회귀 감시 |
+| 정면 인식 | `/profile-images/{id}/verifications` | 추론 시간 · 모델 크기 | [-] | [-] | 경량화 · HW 가속 · I/O |
+| 정면 인식 | 위와 같음 | 정확도 | [-] | 하락 [-] 이내 | 회귀 감시 |
+| 관상 계측 | `/face-analyses` ① | 추론 시간 · 처리량 | [-] | [-] | 경량화 · HW 가속 · 배치 |
+| 관상 계측 | 위와 같음 | 계측 안정성 | [-] | 유지 | 회귀 감시 |
 
-### 4-3) 자원 사용량
+### 4-3) 자원 · 비용
 
-| 항목 | 최적화 전 | 최적화 후(기대) | 개선율 |
-| --- | ---: | ---: | ---: |
-| GPU 이용률(피크) | [-] | [-] | [-] |
-| GPU 메모리 점유 | [-] | [-] | [-] |
-| CPU 사용률(전처리 구간) | [-] | [-] | [-] |
-| 인스턴스당 동시 처리 수 | [-] | [-] | [-] |
-| 모델 로딩(콜드 스타트) | [-] | [-] | [-] |
-| 일일 LLM 호출 수 | [-] | [-] | [-] |
-| 일일 리포트 LLM 호출 수 | [-] | [-] | [-] |
-| 리포트 재생성률 | [-] | [-] | [-] |
+| 항목 | 전 | 후 |
+| --- | ---: | ---: |
+| GPU 메모리 · 모델 로딩(콜드 스타트) | [-] | [-] |
+| 인스턴스당 동시 처리 수 | [-] | [-] |
+| 일일 LLM 호출 수 | [-] | [-] |
 
-### 4-4) SLA 충족 여부
+### 4-4) SLA
 
-| 패턴 | 요구 | 최적화 전 충족률 | 최적화 후(기대) 충족률 |
+| 패턴 | 요구 | 전 | 후 |
 | --- | --- | ---: | ---: |
-| A. 동기 (리포트는 **첫 생성**만) | 15초 이내 | [-] | [-] |
-| B. SSE 스트리밍 | 첫 `message` 이벤트까지 [-] | [-] | [-] |
+| A. 동기 (리포트는 첫 생성만) | 15초 | [-] | [-] |
+| B. 스트리밍 | 첫 `message`까지 [-] | [-] | [-] |
 | C. 비동기 Job | 20~40초 | [-] | [-] |
-| D. 리포트 재조회 | 수 100ms (DB GET, LLM 없음) | [-] | [-] |
-| 결정적 | 200ms | 100% | 100% |
+| D. 리포트 재조회 | 수 100ms, LLM 없음 | [-] | [-] |
