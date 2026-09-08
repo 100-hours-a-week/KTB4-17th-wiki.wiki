@@ -16,9 +16,7 @@
 
 ---
 
-## 1. 서비스 아키텍처 다이어그램
-
-<!-- obsidian --><h2 data-heading="1. 모듈화 배경 및 서버 아키텍처">1. 모듈화 배경 및 서버 아키텍처</h2>
+<h2 data-heading="1. 모듈화 배경 및 서버 아키텍처">1. 모듈화 배경 및 서버 아키텍처</h2>
 <p>기존 AI 서버는 FastAPI 단일 애플리케이션 안에 라우터 · 프롬프트 · 모델 호출 · 후처리가 한 파일단위로 실행되고 있습니다. 각 기능별로 모델의 호출 여부, 작용 패턴(3가지), 도메인에 따라 모듈화하였습니다. </p>
 
 구분 | 모듈화 전 | 모듈화 후
@@ -28,6 +26,45 @@
 사주 간지 | 해석과 계산이 한 덩어리 | 만세력 계산(결정적) + 해설 생성(모델) 분리
 말투 추출 | 파일 전체를 모델에 투입 | 파싱·마스킹·통계(결정적) + 문체 판정(모델, 샘플링) 분리
 궁합 | AI가 점수까지 산출 | 채점 - 백엔드/AI (코드) , AI - 3문단 문장화
+
+### 1-1) 전체 서비스 아키텍처
+<img width="1029" height="924" alt="image" src="https://github.com/user-attachments/assets/25291e27-6bb4-4f68-834f-55bfa9c0b57a" />
+
+### 1-2) AI 서버 내부 모듈 구성
+1. **내부 모듈 아키텍처**
+<img width="1923" height="493" alt="image" src="https://github.com/user-attachments/assets/a19651f9-3d62-4ba1-b35e-ae1ee05d2f7c" />
+
+2. **기능 처리 과정 아키텍처**
+<img width="1427" height="932" alt="image" src="https://github.com/user-attachments/assets/873d8202-448b-47d2-9568-4c8301496025" />
+
+### 1-3) 요청 처리 3패턴
+```mermaid
+flowchart TB
+    subgraph PC["패턴 C · 비동기 Job · 2개"]
+        direction TB
+        C1["POST 접수"] --> C2["ai-api<br/>202 + jobId"] --> C3["Redis 큐"] --> C4["ai-worker<br/>추론 · 진행률"] --> C5["GET /jobs/{jobId}"]
+    end
+
+    subgraph PB["패턴 B · SSE 스트림 · 1개"]
+        direction TB
+        B1["POST /runs"] --> B2["ai-api<br/>SSE 연결 유지"] --> B3["발화 1건 생성"] --> B4["message 이벤트 전송"]
+        B4 --> B3
+        B4 --> B5["completed · 연결 종료"]
+    end
+    
+    subgraph PA["패턴 A · 동기 JSON · 11개"]
+        direction TB
+        A1["백엔드 요청"] --> A2["ai-api<br/>assembler"] --> A3["model-serving"] --> A4["postprocessor"] --> A5["200 JSON"]
+    end
+
+```
+
+패턴 | 대상 엔드포인트 | 처리 위치 | SLA | 실패 처리
+-- | -- | -- | -- | --
+A. 동기 JSON | 페르소나 4, 정면 인식 1, 리포트 1, 연습 1, 대화 정리 2, 궁합 리포트 2 | ai-api | 15초 | HTTP 상태 코드로 즉시 반환
+B. SSE 스트림 | /simulation-sessions/{sessionId}/runs | ai-api (연결 유지) | 첫 message 이벤트까지 5초 | 스트림 시작 후에는 error SSE 이벤트
+C. 비동기 Job | /face-analyses, /saju-readings | ai-worker | 20~40초 | JobResponse.error + FAILED
+
 
 
 ---
