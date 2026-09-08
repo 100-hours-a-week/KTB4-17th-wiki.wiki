@@ -83,11 +83,11 @@ C. 비동기 Job | /face-analyses, /saju-readings | ai-worker | 20~40초 | JobRe
 
 모듈 경로 | 역할 | 담당 엔드포인트
 -- | -- | --
-features/persona | 페르소나<br/>생성·학습 | POST /persona/{buildId}/build-answersPOST /persona/{buildId}/build-summaryPOST /personas/{personaId}/trait-extractionsPOST /personas/{personaId}/style-extractions
-features/conversation | 가상 소개팅<br/>·연습 대화 | POST /simulation-sessions/{sessionId}/runsPOST /simulation-sessions/{sessionId}/reportsPOST /practice-sessions/{sessionId}/messages
-features/exit_delegation | 관계 정리 위임 | POST /chat-rooms/{roomId}/exit-delegations/{delegationId}/draftsPOST .../messages
-features/face | 관상·사진 검증 | POST /profile-images/{profileImageId}/verificationsPOST /face-analysesPOST /face-compatibility-reports
-features/saju | 사주 풀이·궁합 | POST /saju-readingsPOST /saju-compatibility-reports
+features/persona | 페르소나 생성·학습 | POST /persona/{buildId}/build-answers <br/> POST /persona/{buildId}/build-summary <br/> POST /personas/{personaId}/trait-extractions <br/> POST /personas/{personaId}/style-extractions
+features/conversation | 가상 소개팅·연습 대화 | POST /simulation-sessions/{sessionId}/runs <br/> POST /simulation-sessions/{sessionId}/reports <br/> POST /practice-sessions/{sessionId}/messages
+features/exit_delegation | 관계 정리 위임 | POST /chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts <br/> POST .../messages
+features/face | 관상·사진 검증 | POST /profile-images/{profileImageId}/verifications <br/> POST /face-analyses <br/> POST /face-compatibility-reports
+features/saju | 사주 풀이·궁합 | POST /saju-readings <br/> POST /saju-compatibility-reports
 features/jobs | 비동기 작업 상태 | GET /jobs/{jobId}
 
 
