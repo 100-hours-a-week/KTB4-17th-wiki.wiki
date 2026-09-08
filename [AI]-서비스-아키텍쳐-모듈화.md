@@ -107,7 +107,7 @@ features/jobs | 비동기 작업 상태 | GET /jobs/{jobId}
 | `conversation/practice/agents` | 상대 페르소나 1턴 응답 | LLM | `practice@n` |
 | `exit_delegation/*/agents` | 정리 초안 3건, 발신 문장 1건 | LLM | `exit-draft@n`, `exit-message@n` |
 | `face/analysis/agents` | 계측값 → 관상 해설 | LLM | `face-interpret@n` |
-| `face/verification/services` | 정면 여부 판정 | **VLM** | `face-frontal@n` |
+| `face/verification/services` | 정면 여부 판정 | *VLM / V+LM* | `face-frontal@n` |
 | `saju/reading/agents` | 간지·오행 → 사주 풀이 | LLM | `saju-narrate@n` |
 | `face·saju/compatibility/agents` | 점수·상세 → 3문단 리포트 | LLM | `compat-report@n` |
 
