@@ -28,14 +28,14 @@
 궁합 | AI가 점수까지 산출 | 채점 - 백엔드/AI (코드) , AI - 3문단 문장화
 
 ### 1-1) 전체 서비스 아키텍처
-<img width="1029" height="924" alt="image" src="https://github.com/user-attachments/assets/25291e27-6bb4-4f68-834f-55bfa9c0b57a" />
+<img width="800" alt="image" src="https://github.com/user-attachments/assets/25291e27-6bb4-4f68-834f-55bfa9c0b57a" />
 
 ### 1-2) AI 서버 내부 모듈 구성
 1. **내부 모듈 아키텍처**
-<img width="1923" height="493" alt="image" src="https://github.com/user-attachments/assets/a19651f9-3d62-4ba1-b35e-ae1ee05d2f7c" />
+<img width="1500" alt="image" src="https://github.com/user-attachments/assets/a19651f9-3d62-4ba1-b35e-ae1ee05d2f7c" />
 
 2. **기능 처리 과정 아키텍처**
-<img width="1427" height="932" alt="image" src="https://github.com/user-attachments/assets/873d8202-448b-47d2-9568-4c8301496025" />
+<img width="1000" alt="image" src="https://github.com/user-attachments/assets/873d8202-448b-47d2-9568-4c8301496025" />
 
 ### 1-3) 요청 처리 3패턴
 ```mermaid
