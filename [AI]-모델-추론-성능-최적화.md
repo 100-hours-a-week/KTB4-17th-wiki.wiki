@@ -1,5 +1,5 @@
-작성일 : 2026년 09월 03일
-수정일 : 2026년 09월 08일
+작성일 : 2026년 09월 03일<br/>
+수정일 : 2026년 09월 08일<br/>
 작성자 : [lena.cho](https://github.com/HyeerinCho), [yuta.jeong](https://github.com/hrunj1230)
 
 >**목표**
@@ -409,6 +409,7 @@
 
 2. Vision <br/>
 2-1. 정면인식
+
 - Open - Mediapipe(face Mesh)
 
 2-2. 관상
