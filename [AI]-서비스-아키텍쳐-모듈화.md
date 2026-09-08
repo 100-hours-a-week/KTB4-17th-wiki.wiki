@@ -1,8 +1,8 @@
 # [AI] 서비스 아키텍처 모듈화
 
 작성일 : 2026년 09월 02일
-수정일 : 2026년 09월 06일
-작성자 : [lena.cho](https://github.com/HyeerinCho), [yuta.jeong](https://github.com/hrunj1230)
+\n수정일 : 2026년 09월 06일
+\n작성자 : [lena.cho](https://github.com/HyeerinCho), [yuta.jeong](https://github.com/hrunj1230)
 
 > [!IMPORTANT]
 > 2026/09/04 업데이트 — **확정 API(15개) 반영**
