@@ -402,13 +402,14 @@
 
 ## 5. 모델-종류
 <img width="1500" alt="image" src="https://github.com/user-attachments/assets/ea376480-95cc-46bc-8c38-af26e5bf5861" />
-1. LLM
-> - API - GLM 4.7 / 5.3 Flash, Qwen3.7 Flash, Gemini2.5 Flash Lite
-> - Open - Qwen 3.5(4B, 3B), Deepseek V4 Falsh, GLM
 
-2. Vision
-> 2-1. 정면인식 
-> > - Open - Mediapipe(face Mesh)
-> 2-2. 관상 
-> > - API - [[Qwen3 VL 8B Instruct](https://openrouter.ai/qwen/qwen3-vl-8b-instruct)](https://openrouter.ai/qwen/qwen3-vl-8b-instruct)<br/>
-> > - Open - Qwen-VL-Chat/Instruct(8B), Gemma 3 (27B)
+1. LLM <br/>
+- API - GLM 4.7 / 5.3 Flash, Qwen3.7 Flash, Gemini2.5 Flash Lite
+- Open - Qwen 3.5(4B, 3B), Deepseek V4 Falsh, GLM
+
+2. Vision<br/>
+2-1. 정면인식 
+- Open - Mediapipe(face Mesh)
+2-2. 관상 
+- API - [[Qwen3 VL 8B Instruct](https://openrouter.ai/qwen/qwen3-vl-8b-instruct)](https://openrouter.ai/qwen/qwen3-vl-8b-instruct)<br/>
+- Open - Qwen-VL-Chat/Instruct(8B), Gemma 3 (27B)
