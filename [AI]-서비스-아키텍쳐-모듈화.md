@@ -1,7 +1,7 @@
 # [AI] 서비스 아키텍처 모듈화
 
-작성일 : 2026년 09월 02일
-수정일 : 2026년 09월 06일
+작성일 : 2026년 09월 02일<br/>
+수정일 : 2026년 09월 06일<br/>
 작성자 : [lena.cho](https://github.com/HyeerinCho), [yuta.jeong](https://github.com/hrunj1230)
 
 ---
@@ -16,9 +16,7 @@
 
 ---
 
-## 1. 서비스 아키텍처 다이어그램
-
-<!-- obsidian --><h2 data-heading="1. 모듈화 배경 및 서버 아키텍처">1. 모듈화 배경 및 서버 아키텍처</h2>
+<h2 data-heading="1. 모듈화 배경 및 서버 아키텍처">1. 모듈화 배경 및 서버 아키텍처</h2>
 <p>기존 AI 서버는 FastAPI 단일 애플리케이션 안에 라우터 · 프롬프트 · 모델 호출 · 후처리가 한 파일단위로 실행되고 있습니다. 각 기능별로 모델의 호출 여부, 작용 패턴(3가지), 도메인에 따라 모듈화하였습니다. </p>
 
 구분 | 모듈화 전 | 모듈화 후
@@ -28,6 +26,45 @@
 사주 간지 | 해석과 계산이 한 덩어리 | 만세력 계산(결정적) + 해설 생성(모델) 분리
 말투 추출 | 파일 전체를 모델에 투입 | 파싱·마스킹·통계(결정적) + 문체 판정(모델, 샘플링) 분리
 궁합 | AI가 점수까지 산출 | 채점 - 백엔드/AI (코드) , AI - 3문단 문장화
+
+### 1-1) 전체 서비스 아키텍처
+<img width="1029" height="924" alt="image" src="https://github.com/user-attachments/assets/25291e27-6bb4-4f68-834f-55bfa9c0b57a" />
+
+### 1-2) AI 서버 내부 모듈 구성
+1. **내부 모듈 아키텍처**
+<img width="1923" height="493" alt="image" src="https://github.com/user-attachments/assets/a19651f9-3d62-4ba1-b35e-ae1ee05d2f7c" />
+
+2. **기능 처리 과정 아키텍처**
+<img width="1427" height="932" alt="image" src="https://github.com/user-attachments/assets/873d8202-448b-47d2-9568-4c8301496025" />
+
+### 1-3) 요청 처리 3패턴
+```mermaid
+flowchart TB
+    subgraph PC["패턴 C · 비동기 Job · 2개"]
+        direction TB
+        C1["POST 접수"] --> C2["ai-api<br/>202 + jobId"] --> C3["Redis 큐"] --> C4["ai-worker<br/>추론 · 진행률"] --> C5["GET /jobs/{jobId}"]
+    end
+
+    subgraph PB["패턴 B · SSE 스트림 · 1개"]
+        direction TB
+        B1["POST /runs"] --> B2["ai-api<br/>SSE 연결 유지"] --> B3["발화 1건 생성"] --> B4["message 이벤트 전송"]
+        B4 --> B3
+        B4 --> B5["completed · 연결 종료"]
+    end
+    
+    subgraph PA["패턴 A · 동기 JSON · 11개"]
+        direction TB
+        A1["백엔드 요청"] --> A2["ai-api<br/>assembler"] --> A3["model-serving"] --> A4["postprocessor"] --> A5["200 JSON"]
+    end
+
+```
+
+패턴 | 대상 엔드포인트 | 처리 위치 | SLA | 실패 처리
+-- | -- | -- | -- | --
+A. 동기 JSON | 페르소나 4, 정면 인식 1, 리포트 1, 연습 1, 대화 정리 2, 궁합 리포트 2 | ai-api | 15초 | HTTP 상태 코드로 즉시 반환
+B. SSE 스트림 | /simulation-sessions/{sessionId}/runs | ai-api (연결 유지) | 첫 message 이벤트까지 5초 | 스트림 시작 후에는 error SSE 이벤트
+C. 비동기 Job | /face-analyses, /saju-readings | ai-worker | 20~40초 | JobResponse.error + FAILED
+
 
 
 ---
@@ -42,9 +79,6 @@
 | **`ai-worker`** | CPU · 큐 길이 기반 스케일 | 장시간 비동기 작업 소비 | • 관상 분석 Job<br/>• 사주 풀이 Job<br/>• 진행률 갱신, 재시도, 만세력 계산 | • 20~40초 작업이 동기 요청 커넥션을 잠그지 않도록 격리<br/>• 실패 시 재시도가 사용자 요청과 무관하게 진행<br/>• 큐 길이만 보고 독립 스케일 |
 | **`model-serving`** | **GPU** · 최소 대수 유지 | 모델 추론 전용 | • LLM 텍스트 생성(vLLM)<br/>• VLM 얼굴 정면 판정·계측<br/>• 연속 배치, KV 캐시, 토큰 예산 | • **모델 교체·양자화가 비즈니스 로직 배포와 완전히 분리**<br/>• GPU 비용이 이 단위에만 발생해 단가 측정이 명확<br/>• `max_containers`로 비용 상한을 한 곳에서 통제 |
 
-> [!NOTE]
-> **왜 `model-serving`을 독립 서비스로 뺐는가** — 모델 추론은 이 서비스에서 유일하게 GPU를 쓰고, 유일하게 "코드를 안 고쳐도 결과가 바뀌는" 구성 요소입니다. 모델 버전·양자화·배치 파라미터 튜닝은 주 단위로 반복되는 반면, API 계약은 스프린트 단위로 바뀝니다. 변경 주기와 자원 성격이 모두 다르므로 배포를 묶을 이유가 없습니다.
-
 ### 2-2) 기능 모듈 6개
 
 | 모듈 경로 | 역할 | 담당 엔드포인트 | 상세 기능 | 왜 이 모듈로 분리했는가 |
@@ -56,7 +90,7 @@
 | `features/saju` | 사주 풀이 · 궁합 | `POST /saju-readings`<br/>`POST /saju-compatibility-reports` | • 만세력 간지·오행 계산(모델 미사용)<br/>• 계산 결과 기반 풀이 생성(Job)<br/>• 궁합 점수·상세를 3문단으로 문장화 | • **계산과 해설의 성격이 정반대** — 계산은 결정적·무비용, 해설은 확률적·유비용<br/>• 만세력 라이브러리 교체가 LLM 평가와 무관하게 진행되어야 함 |
 | `features/jobs` | 비동기 작업 상태 | `GET /jobs/{jobId}` | • Job 등록·진행률·결과·오류 조회<br/>• TTL 관리, 멱등 키 대조 | • 관상·사주 두 도메인이 공유하는 유일한 횡단 리소스<br/>• 저장소(Redis) 교체가 기능 모듈에 영향을 주지 않도록 격리 |
 
-**합계 15개.** 백엔드 CRUD로 처리하는 페르소나 특성 조회·삭제, 쿼터 조회는 AI 엔드포인트가 아니므로 제외했습니다.
+
 
 ### 2-3) 모델 모듈 — 외부 모델을 호출하는 코드
 
@@ -85,63 +119,6 @@
 | `*/postprocessors` | 3문단 강제, 등급 1자 검증, `observationCount` 범위, 라벨 20자 절단 | 스키마 위반을 모델에 되묻지 않고 코드로 교정 | 검증기 버전 |
 | `shared/privacy` | 이름·연락처 마스킹, 원본 폐기 | 정규식 · 결정적 | 마스킹 규칙 버전 |
 
-> [!IMPORTANT]
-> **결정적 모듈로 뺀 이유는 비용과 재현성입니다.** 만세력 계산과 카카오톡 파싱은 모두 LLM에 맡길 수 있었지만, 그렇게 하면 같은 생년월일에 다른 간지가 나오고 2MB 파일이 통째로 입력 토큰이 됩니다. 검증기 역시 "형식이 틀리면 다시 물어보기"로 처리하면 요청 1건이 LLM 호출 2~3건으로 증폭됩니다.
-
-> [!NOTE]
-> **확정 API에서 사라진 결정적 모듈** — 기존 설계의 오행 5×5 궁합 채점 표는 백엔드로 이관되었습니다. AI 서버에서 채점 테이블과 관련 코드가 통째로 제거되었으며, 이때 다른 모듈은 한 줄도 바뀌지 않았습니다. §5-⑤에서 다시 다룹니다.
-
-### 2-5) 공통 모듈 — 횡단 관심사
-
-| 모듈 | 책임 | 노출 필드 · 신호 |
-| --- | --- | --- |
-| `shared/llm` | 프로바이더 추상화, 모델 라우팅, 프롬프트 레지스트리 | `meta.promptVersion`, `meta.modelId` |
-| `shared/vision` | VLM 클라이언트, 이미지 스트림 취득 | — |
-| `shared/queue` | Job 발행·소비, 멱등 키, 재시도 | `jobId`, `status`, `progress` |
-| `shared/streaming` | SSE 인코딩, 발화 단위 버퍼링, 취소 스코프 | `event`, `sequenceNo` |
-| `shared/cache` | 캐시 키에 프롬프트 버전 포함 → 자동 무효화 | `meta.cached` |
-| `shared/privacy` | PII 마스킹, 보관 정책 증명 | `stats.maskedEntities`, `retention.*` |
-| `shared/resilience` | 타임아웃, 서킷 브레이커, 동시성 제한, 재시도 상한 | 503 `MODEL_UNAVAILABLE` |
-| `shared/observability` | 트레이싱, 토큰·지연 계측 | `meta.runId`, `inputTokens`, `latencyMs` |
-
-**공통 모듈은 기능 모듈에 의존하지 않습니다.** 의존 방향은 항상 `features → shared → core`이며 역방향 import는 CI에서 차단합니다.
-
-### 2-6) 설계 원칙
-
-**관심사의 분리** — 계층 간 의존성은 단방향입니다.
-
-```text
-API Layer (HTTP · SSE · Job 접수)
-    ↓
-Graph Layer (워크플로우 오케스트레이션)
-    ↓
-Agent Layer (프롬프트 · 모델 호출)
-    ↓
-Service Layer (비즈니스 규칙 · 결정적 계산)
-    ↓
-Port Layer (ModelClient · VisionClient · JobQueue)
-    ↓
-model-serving · Redis · Object Storage
-```
-
-**입력 · 추론 · 후처리 3단 고정** — 모든 기능 모듈은 아래 3단을 반드시 거칩니다.
-
-| 단계 | 담당 | 모델 사용 | 테스트 |
-| --- | --- | --- | --- |
-| ① `assembler` · `services` | 입력 검증, 컨텍스트 조립, 결정적 계산, 토큰 예산 산정 | ✕ | 단위 테스트 |
-| ② `agents` · `graphs` | 프롬프트 렌더링, 모델 호출, 구조화 출력 파싱 | ○ | mock + 품질 평가 |
-| ③ `postprocessors` | 스키마 강제, 길이·개수 제약, ID 되붙임, 마스킹 증명 필드 | ✕ | 단위 테스트 |
-
-**결정적 우선** — 코드로 답이 나오는 것은 모델에 묻지 않습니다. 이 원칙으로 만세력 계산·질문 진행 규칙·문단 검증·특성 병합이 전부 GPU 밖으로 나왔습니다.
-
-**의존성 방향 강제** — `import-linter` 규칙을 CI에 걸어 역방향·횡방향 import를 차단합니다.
-
-```text
-apps → features → shared → core
-features 끼리는 import 금지
-shared 는 features 를 모름
-contracts 는 아무것도 import 하지 않음
-```
 
 ---
 
