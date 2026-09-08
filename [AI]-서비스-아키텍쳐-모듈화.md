@@ -80,7 +80,7 @@ C. 비동기 Job | /face-analyses, /saju-readings | ai-worker | 20~40초 | JobRe
 ### 2-2) 기능 모듈 6개
 
 | 모듈 경로 | 역할 | 담당 엔드포인트 | 상세 기능 | 왜 이 모듈로 분리했는가 |
-| --- | --- | --- | --- | --- |
+| --- | -- | --- | --- | ----- |
 | `features/persona` | 페르소나 생성·학습 | `POST /persona/{buildId}/build-answers`<br/>`POST /persona/{buildId}/build-summary`<br/>`POST /personas/{personaId}/trait-extractions`<br/>`POST /personas/{personaId}/style-extractions` | • 답변 판정과 다음 질문 결정<br/>• 5문항 요약 → `systemPrompt`·`traits` 생성<br/>• 연습 대화에서 특성 후보 추출<br/>• 카카오톡 원문 파싱·마스킹·문체 판정 | • 온보딩 1회성 스파이크로 트래픽 곡선이 다름<br/>• 유일하게 대용량 원문을 다뤄 PII 처리 책임이 집중<br/>• 프롬프트 개선이 가장 잦은 구간 |
 | `features/conversation` | 가상 소개팅·연습 대화 | `POST /simulation-sessions/{sessionId}/runs`<br/>`POST /simulation-sessions/{sessionId}/reports`<br/>`POST /practice-sessions/{sessionId}/messages` | • 두 페르소나 교차 발화 생성 및 SSE 전송<br/>• 클라이언트 중단 시 LLM 요청 취소<br/>• 대화 채점·4개 등급·요약 생성<br/>• 연습 1턴 응답 생성 | • **서비스에서 가장 비싼 호출**(1요청 → 최대 20발화)이라 비용 통제를 한곳에 모음<br/>• SSE·취소 처리는 이 모듈만 필요<br/>• 저녁 피크 지속형 부하로 스케일 신호가 독립 |
 | `features/exit_delegation` | 관계 정리 위임 | `POST /chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts`<br/>`POST .../messages` | • 대화 이력 기반 초안 3건 생성<br/>• 선택 초안 보정 후 발신 문장 1건 생성<br/>• 종료 권고·사유 코드 판정 | • 실제 사람에게 발신되는 유일한 출력 → **안전 필터 기준이 가장 엄격**<br/>• 이력 필터링 규칙(삭제·이미지 제외)이 이 모듈 고유 |
