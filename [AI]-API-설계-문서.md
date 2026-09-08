@@ -25,23 +25,23 @@
 
 ## 1. API 엔드포인트 목록
 
-| HTTP Method | 엔드포인트 | 기능 설명 | 비고 |
-| --- | --- | --- | --- |
-| POST | `/ai/api/v1/persona/{buildId}/build-answers` | 사용자 답변을 판정하고 다음 기본 질문 또는 추가 질문을 반환 | 온보딩 문답 |
-| POST | `/ai/api/v1/persona/{buildId}/build-summary` | 10개 기본 문답과 선택적 추가 문답을 성향 특성으로 요약 | 가치관 특성 요약 |
-| POST | `/ai/api/v1/personas/{personaId}/trait-extractions` | 연습 대화에서 사용자 성향·관심사 특성 후보를 추출 | 대화 기반 특성 추출 |
-| POST | `/ai/api/v1/personas/{personaId}/style-extractions` | 카카오톡 내보내기 텍스트에서 사용자 말투 프로필을 추출 | 카카오톡 말추 추출 |
-| POST | `/ai/api/v1/profile-images/{profileImageId}/verifications` | 프로필 사진의 정면 여부를 판정 | 대표 사진 정면 인식 |
-| POST | `/ai/api/v1/simulation-sessions/{sessionId}/runs` | 두 페르소나의 가상 소개팅 대화를 메시지 단위 SSE로 스트리밍 | 시뮬레이션 |
-| POST | `/ai/api/v1/simulation-sessions/{sessionId}/reports` | 가상 소개팅 대화를 분석하여 궁합 리포트를 생성 | 시뮬 리포트 생성 |
-| POST | `/ai/api/v1/practice-sessions/{sessionId}/messages` | 상대 페르소나가 사용자의 연습 메시지에 응답 | 연습 대화 
-| POST | `/ai/api/v1/chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts` | 관계를 마무리하기 위한 메시지 초안 3개를 생성 | 대화 정리 초안 |
-| POST | `/ai/api/v1/chat-rooms/{roomId}/exit-delegations/{delegationId}/messages` | 실제 발신할 관계 정리 메시지 1건과 종료 권고를 반환 | 대화 정리 발신 메세지 |
-| POST | `/ai/api/v1/face-analyses` | 얼굴 Vision 계측값을 바탕으로 관상 분석을 생성 | 관상 분석 |
-| POST | `/ai/api/v1/saju-readings` | 생년월일시를 바탕으로 사주 풀이를 생성 | 사주 풀이 |
-| POST | `/ai/api/v1/face-compatibility-reports` | 두 관상 분석 결과의 궁합 리포트를 생성 | 관상 궁합 리포트 |
-| POST | `/ai/api/v1/saju-compatibility-reports` | 두 사주 분석 결과의 궁합 리포트를 생성 | 사주 궁합 리포트 |
-| GET | `/ai/api/v1/jobs/{jobId}` | 비동기 작업 상태와 결과를 조회 | 작업 상태 조회 |
+| HTTP Method | 엔드포인트                                                                     | 기능 설명                               | 비고           |
+| ----------- | ------------------------------------------------------------------------- | ----------------------------------- | ------------ |
+| POST        | `/ai/api/v1/personas/{buildId}/build-answers`                             | 사용자 답변을 판정하고 다음 기본 질문 또는 추가 질문을 반환  | 온보딩 문답       |
+| POST        | `/ai/api/v1/personas/{buildId}/build-summary`                             | 10개 기본 문답과 선택적 추가 문답을 성향 특성으로 요약    | 가치관 특성 요약    |
+| POST        | `/ai/api/v1/personas/{personaId}/trait-extractions`                       | 연습 대화에서 사용자 성향·관심사 특성 후보를 추출        | 대화 기반 특성 추출  |
+| POST        | `/ai/api/v1/personas/{personaId}/style-extractions`                       | 카카오톡 내보내기 텍스트에서 사용자 말투 프로필을 추출      | 카카오톡 말추 추출   |
+| POST        | `/ai/api/v1/profile-images/{profileImageId}/verifications`                | 프로필 사진의 정면 여부를 판정                   | 대표 사진 정면 인식  |
+| POST        | `/ai/api/v1/simulation-sessions/{sessionId}/runs`                         | 두 페르소나의 가상 소개팅 대화를 메시지 단위 SSE로 스트리밍 | 시뮬레이션        |
+| POST        | `/ai/api/v1/simulation-sessions/{sessionId}/reports`                      | 가상 소개팅 대화를 분석하여 궁합 리포트를 생성          | 시뮬 리포트 생성    |
+| POST        | `/ai/api/v1/practice-sessions/{sessionId}/messages`                       | 상대 페르소나가 사용자의 연습 메시지에 응답            | 연습 대화        |
+| POST        | `/ai/api/v1/chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts`   | 관계를 마무리하기 위한 메시지 초안 3개를 생성          | 대화 정리 초안     |
+| POST        | `/ai/api/v1/chat-rooms/{roomId}/exit-delegations/{delegationId}/messages` | 실제 발신할 관계 정리 메시지 1건과 종료 권고를 반환      | 대화 정리 발신 메세지 |
+| POST        | `/ai/api/v1/face-analyses`                                                | 얼굴 Vision 계측값을 바탕으로 관상 분석을 생성       | 관상 분석        |
+| POST        | `/ai/api/v1/saju-readings`                                                | 생년월일시를 바탕으로 사주 풀이를 생성               | 사주 풀이        |
+| POST        | `/ai/api/v1/face-compatibility-reports`                                   | 두 관상 분석 결과의 궁합 리포트를 생성              | 관상 궁합 리포트    |
+| POST        | `/ai/api/v1/saju-compatibility-reports`                                   | 두 사주 분석 결과의 궁합 리포트를 생성              | 사주 궁합 리포트    |
+| GET         | `/ai/api/v1/jobs/{jobId}`                                                 | 비동기 작업 상태와 결과를 조회                   | 작업 상태 조회     |
 
 ---
 
@@ -695,23 +695,23 @@ Backend API Server
 
 ### 3-3) API와 ERD 매핑
 
-| 엔드포인트 | 입력 기준 엔터티 | 결과 저장 엔터티 | 비고 |
-| --- | --- | --- | --- |
-| `/persona/{buildId}/build-answers` | `PersonaBuild` | `PersonaBuild.input_data`, `status` | 질문 진행 상태 저장 방식은 백엔드와 확정 필요 |
-| `/persona/{buildId}/build-summary` | `PersonaBuild` | `Persona`, `PersonaTrait` | 완료 시 `PersonaBuild.finished_at` 갱신 |
-| `/personas/{personaId}/trait-extractions` | `AiPracticeSession`, `AiPracticeChat` | `PersonaTrait` | 관찰 횟수는 `observation_count`에 반영 |
-| `/personas/{personaId}/style-extractions` | `PersonaBuild` + API 전송 원문 | `Persona` | 원문을 저장하려면 별도 정책 필요 |
-| `/profile-images/{profileImageId}/verifications` | `ProfileImage` | `ProfileImage.is_frontal`, `Member.face_verification_status` | 사진은 `image_key`로 참조 |
-| `/simulation-sessions/{sessionId}/runs` | `AiSimulationSession`, `Persona` | `AiSimulationMessage`, `AiSimulationSession` | 완성된 메시지마다 SSE 전송·저장, 연결 종료 시 `CANCELED` 처리 |
-| `/simulation-sessions/{sessionId}/reports` | `AiSimulationMessage` | `AiSimulationReport` | 점수·4개 등급·상세 JSON 저장 |
-| `/practice-sessions/{sessionId}/messages` | `AiPracticeSession`, `Persona` | `AiPracticeChat` | 재시도 여부는 `is_retry` 사용 |
-| `/chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts` | `ChatRoom`, `ChatMessage`, `ChatDelegation` | 일시 응답 또는 별도 캐시 | ERD에는 초안 전용 컬럼 없음 |
-| `/chat-rooms/{roomId}/exit-delegations/{delegationId}/messages` | `ChatDelegation`, `ChatMessage` | `ChatMessage`, `ChatDelegation` | 실제 메시지에 `delegation_id` 연결 |
-| `/face-analyses` | `FaceAnalysis`, `ProfileImage` | `FaceAnalysisResult`, `FaceAnalysis` | 계측값 저장 위치는 ERD 보완 필요 |
-| `/saju-readings` | `Member`, `SajuProfile`, `SajuAnalysis` | `SajuAnalysisResult`, `SajuAnalysis` | 요청 스냅샷은 `input_snapshot`에 저장 |
-| `/face-compatibility-reports` | `FaceCompatibility`, `FaceAnalysisResult` | `FaceCompatibility.detail_report` | 3문단 리포트 반환 |
-| `/saju-compatibility-reports` | `SajuCompatibility`, `SajuAnalysisResult` | `SajuCompatibility.detail_result` | 3문단 리포트 반환 |
-| `/jobs/{jobId}` | AI 작업 저장소 | AI 작업 저장소 | 현재 ERD에 Job 엔터티 없음 |
+| 엔드포인트                                                           | 입력 기준 엔터티                                   | 결과 저장 엔터티                                                    | 비고                                         |
+| --------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------ |
+| `/personas/{buildId}/build-answers`                             | `PersonaBuild`                              | `PersonaBuild.input_data`, `status`                          | 질문 진행 상태 저장 방식은 백엔드와 확정 필요                 |
+| `/personas/{buildId}/build-summary`                             | `PersonaBuild`                              | `Persona`, `PersonaTrait`                                    | 완료 시 `PersonaBuild.finished_at` 갱신         |
+| `/personas/{personaId}/trait-extractions`                       | `AiPracticeSession`, `AiPracticeChat`       | `PersonaTrait`                                               | 관찰 횟수는 `observation_count`에 반영             |
+| `/personas/{personaId}/style-extractions`                       | `PersonaBuild` + API 전송 원문                  | `Persona`                                                    | 원문을 저장하려면 별도 정책 필요                         |
+| `/profile-images/{profileImageId}/verifications`                | `ProfileImage`                              | `ProfileImage.is_frontal`, `Member.face_verification_status` | 사진은 `image_key`로 참조                        |
+| `/simulation-sessions/{sessionId}/runs`                         | `AiSimulationSession`, `Persona`            | `AiSimulationMessage`, `AiSimulationSession`                 | 완성된 메시지마다 SSE 전송·저장, 연결 종료 시 `CANCELED` 처리 |
+| `/simulation-sessions/{sessionId}/reports`                      | `AiSimulationMessage`                       | `AiSimulationReport`                                         | 점수·4개 등급·상세 JSON 저장                        |
+| `/practice-sessions/{sessionId}/messages`                       | `AiPracticeSession`, `Persona`              | `AiPracticeChat`                                             | 재시도 여부는 `is_retry` 사용                      |
+| `/chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts`   | `ChatRoom`, `ChatMessage`, `ChatDelegation` | 일시 응답 또는 별도 캐시                                               | ERD에는 초안 전용 컬럼 없음                          |
+| `/chat-rooms/{roomId}/exit-delegations/{delegationId}/messages` | `ChatDelegation`, `ChatMessage`             | `ChatMessage`, `ChatDelegation`                              | 실제 메시지에 `delegation_id` 연결                 |
+| `/face-analyses`                                                | `FaceAnalysis`, `ProfileImage`              | `FaceAnalysisResult`, `FaceAnalysis`                         | 계측값 저장 위치는 ERD 보완 필요                       |
+| `/saju-readings`                                                | `Member`, `SajuProfile`, `SajuAnalysis`     | `SajuAnalysisResult`, `SajuAnalysis`                         | 요청 스냅샷은 `input_snapshot`에 저장               |
+| `/face-compatibility-reports`                                   | `FaceCompatibility`, `FaceAnalysisResult`   | `FaceCompatibility.detail_report`                            | 3문단 리포트 반환                                 |
+| `/saju-compatibility-reports`                                   | `SajuCompatibility`, `SajuAnalysisResult`   | `SajuCompatibility.detail_result`                            | 3문단 리포트 반환                                 |
+| `/jobs/{jobId}`                                                 | AI 작업 저장소                                   | AI 작업 저장소                                                    | 현재 ERD에 Job 엔터티 없음                         |
 
 ### 3-4) 주요 처리 흐름
 
@@ -764,7 +764,7 @@ Backend                         AI API                         RDB
 
 ### 4-1) 페르소나 API
 
-#### - 엔드포인트 : `POST /ai/api/v1/persona/500/build-answers`
+#### - 엔드포인트 : `POST /ai/api/v1/personas/500/build-answers`
 
 기능 : 첫 질문을 생성하거나 이전 답변을 판정하여 다음 기본 질문·추가 질문을 반환합니다.
 
@@ -795,7 +795,7 @@ Backend                         AI API                         RDB
 }
 ```
 
-#### - 엔드포인트 : `POST /ai/api/v1/persona/500/build-summary`
+#### - 엔드포인트 : `POST /ai/api/v1/personas/500/build-summary`
 
 기능 : 완료된 페르소나 문답을 시스템 프롬프트, 성향 요약과 특성 후보로 변환합니다.
 
