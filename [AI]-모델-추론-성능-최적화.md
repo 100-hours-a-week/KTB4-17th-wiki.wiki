@@ -409,9 +409,9 @@
 
 2. Vision <br/>
 
-2-1. 정면인식 <br/>
-- Open - Mediapipe(face Mesh)
+&nbsp&nbsp&nbsp&nbsp2-1. 정면인식 <br/>
+&nbsp- Open - Mediapipe(face Mesh)
 
-2-2. 관상 <br/>
-- API - [[Qwen3 VL 8B Instruct](https://openrouter.ai/qwen/qwen3-vl-8b-instruct)](https://openrouter.ai/qwen/qwen3-vl-8b-instruct)
-- Open - Qwen-VL-Chat/Instruct(8B), Gemma 3 (27B)
+&nbsp&nbsp&nbsp&nbsp2-2. 관상 <br/>
+&nbsp- API - [[Qwen3 VL 8B Instruct](https://openrouter.ai/qwen/qwen3-vl-8b-instruct)](https://openrouter.ai/qwen/qwen3-vl-8b-instruct)
+&nbsp- Open - Qwen-VL-Chat/Instruct(8B), Gemma 3 (27B)
