@@ -9,7 +9,7 @@
 ---
 
 ## 목차
-0. [erd url] (https://www.erdcloud.com/d/LAfibuDQkjAm43J27)
+0. erdcloud url (https://www.erdcloud.com/d/LAfibuDQkjAm43J27)
 1. [테이블 관계도 요약](#1-테이블-관계도-요약)
 2. [Enum 값 정의](#2-enum-값-정의)
 3. [테이블 상세 명세](#3-테이블-상세-명세)
