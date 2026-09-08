@@ -1,5 +1,3 @@
-# [AI] 서비스 아키텍처 모듈화
-
 작성일 : 2026년 09월 02일<br/>
 수정일 : 2026년 09월 06일<br/>
 작성자 : [lena.cho](https://github.com/HyeerinCho), [yuta.jeong](https://github.com/hrunj1230)
