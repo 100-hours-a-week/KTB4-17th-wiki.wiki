@@ -407,7 +407,7 @@
 - API - GLM 4.7 / 5.3 Flash, Qwen3.7 Flash, Gemini2.5 Flash Lite
 - Open - Qwen 3.5(4B, 3B), Deepseek V4 Falsh, GLM
 
-2. Vision
+2. Vision <br/>
 
 2-1. 정면인식 <br/>
 - Open - Mediapipe(face Mesh)
