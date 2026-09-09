@@ -3,8 +3,8 @@
 수정일 : 2026년 09월 09일  
 작성자 : [lena.cho](https://github.com/HyeerinCho), [yuta.jeong](https://github.com/hrunj1230)
 
-> 2026-09-08 확정: 사용자 권장안(A) 일괄 채택. 호출자는 Spring만. JSON camelCase. LLM 정본은 AI PostgreSQL, 화면 조회는 Spring+MySQL. 예시 JSON은 계약 예시이며 구현 후 실측으로 교체한다.
-2026-09-09 수정: 엔드포인트 줄이기 및 변경X, saju-reading 부분 스키마X -> 추가, 사주/관상 report 부분 나눠서 재정리, 사주 리딩 'job 핸들' -> 스키마로 재정리 
+> 2026-09-08 확정: 사용자 권장안(A) 일괄 채택. 호출자는 Spring만. JSON camelCase. LLM 정본은 AI PostgreSQL, 화면 조회는 Spring+MySQL. 예시 JSON은 계약 예시이며 구현 후 실측으로 교체한다.<br/>
+2026-09-09 수정: 엔드포인트 줄이기 및 변경X, saju-reading 부분 스키마X -> 추가, 사주/관상 report 부분 나눠서 재정리, 사주 리딩 'job 핸들' -> 스키마로 재정리, 사주/관상report단 resultID -> result 변경
 
 ## 목차
 
@@ -122,21 +122,27 @@ Spring은 추론에 필요한 최소 필드만 보낸다. 대화 히스토리·�
 
 **POST `/face-analyses`** — 202
 
-- 입력: `memberId`, `analysisId`, `jobId`, `profileImageId`, `measurements`. 정면 통과 사진만. 계측값은 메모리만.
-- 출력: `{ jobId, resourceType, resourceId, status: QUEUED }`.
+- 입력: `memberId`, `analysisId`, `jobId`, `profileImageId`, `measurementSchemaVersion`, `measurements`. 정면 통과 사진만. 계측값은 메모리만.
+- 출력: `{ jobId, resourceType: FACE_ANALYSIS, resourceId, status: QUEUED }`.
 - 저장: `face_analysis`, `ai_job`. 계측값 미저장. 완료 시 `face_analysis_result`.
+
+**POST `/face-compatibility-reports`** — 202
+
+- 입력: `compatibilityId`, `jobId`. 최초 1회만 `members`(두 사람 계측). 재생성 시 요약/계측 재전송 없음.
+- 출력: 완료 시 Job `result`에 `score` + 3문단 (`strengths`/`friction`/`advice`).
+- 저장: `face_compatibility`.
 
 **POST `/saju-readings`** — 202
 
-- 입력: `memberId`, `analysisId`, `jobId`, `birthDate`, `birthTime?`, `sex`. 이름 없음. 만 19세 미만 거절.
-- 출력: job 핸들.
+- 입력: `memberId`, `analysisId`, `jobId`, `birthDate`, `birthTime?`, `calendarType`, `isLeapMonth?`, `gender`, `birthPlace?`. 이름 없음. 만 19세 미만 거절.
+- 출력: `{ jobId, resourceType, resourceId, status: QUEUED }`.
 - 저장: `saju_analysis`, `ai_job`. 완료 시 `saju_analysis_result`.
 
-**POST `/face-compatibility-reports` / `/saju-compatibility-reports`**
+**POST `/saju-compatibility-reports`** — 202
 
-- 입력: `compatibilityId` + 두 resultId. 요약/생년월시/계측 재전송 없음.
-- 출력: `score` + 3문단 (`strengths/friction/advice` 또는 `fiveElementBasis/relationshipPattern/caution`).
-- 저장: `face_compatibility` / `saju_compatibility`.
+- 입력: `compatibilityId`, `jobId`. 최초 1회만 `members`(두 사람 사주 계측). 재생성 시 요약/생년월시/계측 재전송 없음.
+- 출력: 완료 시 Job `result`에 `score` + 3문단 (`fiveElementBasis`/`relationshipPattern`/`caution`).
+- 저장: `saju_compatibility`.
 
 **GET `/jobs/{jobId}`**
 
@@ -322,7 +328,99 @@ data: {"sessionId":9001,"status":"ENDED","completedRounds":8,"messageCount":16}
 }
 ```
 
-### 4.7 오류 예시
+### 4.6 사주 접수와 Job 조회
+
+요청 `POST /ai/api/v1/saju-readings` → 202
+
+요청 `POST /ai/api/v1/saju-readings` → 202
+
+```json
+{
+  "memberId": 1001,
+  "analysisId": 4001,
+  "jobId": "job_saju_4001",
+  "birthDate": "2003-01-10",
+  "birthTime": "14:20",
+  "calendarType": "SOLAR",
+  "isLeapMonth": false,
+  "gender": "MALE"
+}
+```
+
+`birthTime` nullable(모르면 `null`) · `calendarType` `SOLAR`\|`LUNAR` · `gender` `MALE`\|`FEMALE` · `isLeapMonth`·`birthPlace` 선택
+
+
+응답 202 `{ "jobId": "job_saju_4001", "resourceType": "SAJU_READING", "resourceId": 4001, "status": "QUEUED" }`
+
+`GET /ai/api/v1/jobs/job_saju_4001` 응답 200 (계약 예시)
+
+```json
+{
+  "jobId": "job_saju_4001",
+  "resourceType": "SAJU_READING",
+  "resourceId": 4001,
+  "status": "COMPLETED",
+  "progress": 100,
+  "result": {
+    "readingId": 4001,
+    "birthTimeKnown": true,
+    "pillars": {
+      "year":  { "stem": "壬", "branch": "午", "ko": "임오" },
+      "month": { "stem": "癸", "branch": "丑", "ko": "계축" },
+      "day":   { "stem": "丁", "branch": "巳", "ko": "정사" },
+      "hour":  { "stem": "丁", "branch": "未", "ko": "정미" }
+    },
+    "dayMaster": { "stem": "丁", "element": "FIRE", "ko": "정화(丁火)" },
+    "elements": { "wood": 1, "fire": 3, "earth": 2, "metal": 0, "water": 2 },
+    "summary": "정화(丁火) 일간으로 온화하면서도 심지가 뚜렷한 기질이에요. 화 기운이 강한 편이라 추진력이 좋지만, 금(金) 기운이 비어 있어 마무리와 절제가 과제로 남습니다."
+  },
+  "error": null
+}
+```
+
+출생 시각을 모르면 `hour`가 `null`, `birthTimeKnown`이 `false`로 내려간다.
+
+```json
+{
+  "result": {
+    "resultId": 4002,
+    "birthTimeKnown": false,
+    "pillars": {
+      "year":  { "stem": "壬", "branch": "午", "ko": "임오" },
+      "month": { "stem": "癸", "branch": "丑", "ko": "계축" },
+      "day":   { "stem": "丁", "branch": "巳", "ko": "정사" },
+      "hour":  null
+    },
+    "dayMaster": { "stem": "丁", "element": "FIRE", "ko": "정화(丁火)" },
+    "elements": { "wood": 1, "fire": 2, "earth": 2, "metal": 0, "water": 2 },
+    "summary": "출생 시각 정보가 없어 시주를 제외한 세 기둥으로 해석했습니다."
+  }
+}
+```
+
+### 4.8 사주 궁합 재생성
+
+요청 `POST /ai/api/v1/saju-compatibility-reports` → 202
+
+```json
+{
+  "compatibilityId": 7001,
+  "jobId": "job_saju_cp_7002"
+}
+```
+
+응답 202
+
+```json
+{
+  "jobId": "job_saju_cp_7002",
+  "resourceType": "SAJU_COMPATIBILITY",
+  "resourceId": 7001,
+  "status": "QUEUED"
+}
+```
+
+### 4.9 오류 예시
 
 답변 201자 → 422
 
@@ -459,7 +557,7 @@ class ResourceType(StrEnum):
     SAJU_ANALYSIS = "SAJU_ANALYSIS"
 
 
-class Sex(StrEnum):
+class Gender(StrEnum):
     FEMALE = "FEMALE"
     MALE = "MALE"
 
@@ -799,7 +897,7 @@ class SajuReadingRequest(ApiModel):
     job_id: str = Field(..., min_length=1, max_length=100)
     birth_date: date
     birth_time: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
-    sex: Sex
+    gender: Gender
 
     @field_validator("birth_date")
     @classmethod
