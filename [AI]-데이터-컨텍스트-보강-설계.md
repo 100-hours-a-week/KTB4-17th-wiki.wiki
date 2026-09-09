@@ -52,7 +52,8 @@
 <hr>
 <h2 data-heading="3. 데이터 흐름 - 색인과 조회">3. 데이터 흐름 - 색인과 조회</h2>
 <h3 data-heading="3-1) 오프라인 색인 (배치 · 사용자 요청 경로 밖)">3-1) 오프라인 색인 (배치 · 사용자 요청 경로 밖)</h3>
-<pre><code class="language-mermaid">flowchart LR
+```mermaid
+flowchart LR
     SRC["원천 자료&#x3C;br/>고전 원문 · 라이선스 확보본&#x3C;br/>내부 편집 지식 카드"] --> N1["반입 심사&#x3C;br/>라이선스 등급 판정&#x3C;br/>결정적"]
     N1 --> N2["정규화&#x3C;br/>한자 · 이체자 통일&#x3C;br/>국역문 병기"]
     N2 --> N3["청킹&#x3C;br/>절 단위 · 카드 1장=1청크"]
@@ -64,13 +65,14 @@
     classDef rule fill:#EAF3EA,stroke:#4A7C4A,color:#1E3A1E
     class N5 model
     class SRC,N1,N2,N3,N4,N6 rule
-</code></pre>
+```
 <ul>
 <li>색인은 <code>ai-worker</code>의 <strong>배치 커맨드</strong>로 돌립니다. </li>
 <li>메타데이터 태깅은 필요에 따라 직접 라벨링합니다. </li>
 </ul>
 <h3 data-heading="3-2) 온라인 조회 (요청 경로)">3-2) 온라인 조회 (요청 경로)</h3>
-<pre><code class="language-mermaid">flowchart LR
+```mermaid
+flowchart LR
     Q["결정적 엔진 산출물&#x3C;br/>계측 라벨 · 간지 · 오행 분포"] --> K["query_key 생성&#x3C;br/>정렬된 태그 조합 문자열&#x3C;br/>결정적"]
     K --> C{"검색 캐시&#x3C;br/>정확 일치"}
     C -- 적중 --> B
@@ -86,7 +88,7 @@
     classDef rule fill:#EAF3EA,stroke:#4A7C4A,color:#1E3A1E
     class M model
     class Q,K,F,V,R,B,P,C rule
-</code></pre>
+```
 <ul>
 <li>① 필터만으로 후보가 k건 이하로 떨어지면 ②를 건너뜁니다. </li>
 <li>사주는 일간 10종 × 오행 편중 패턴이라 대부분 이 경로로 끝나 <strong>임베딩 호출이 발생하지 않습니다.</strong></li>
