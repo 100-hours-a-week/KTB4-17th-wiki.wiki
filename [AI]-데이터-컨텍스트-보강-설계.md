@@ -1,4 +1,4 @@
-<p>작성일 : 2026년 09월 09일<br/><br>
+<!-- obsidian --><p>작성일 : 2026년 09월 09일<br/><br>
 작성자 : lena.cho, yuta.jeong</p>
 <h3 data-heading="목차">목차</h3>
 <ol>
@@ -21,6 +21,48 @@
 고전 원문 | 관상 - 마의상법, 유장상법, 신상전편명리 - 연해자평, 삼명통회, 자평진전 | 만료(PD) · 사용 가능
 지식 카드 | 위 원문을 읽고 직접 작성한 해석 규칙 카드 | 자사 저작물
 현대 출판 서적 | - | 본문 임베딩 금지. 읽고 규칙만 추출해 카드로 재작성
+
+
+<blockquote>
+<p>고전 <strong>국역본은 번역자 저작권이 살아 있습니다.</strong> 원문이 PD라고 번역본까지 PD가 되지 않으므로 자체 번역 또는 이용 허락이 필요합니다.</p>
+</blockquote>
+<p><strong>수집 방식</strong> : 절 단위 분해 → 계측 라벨·간지 태그 부착 → 임베딩 → <code>knowledge_chunk</code> 적재</p>
+<p><strong>예시 데이터</strong></p>
+<pre><code class="language-python">class KnowledgeCard(BaseModel):
+    card_id: str
+    domain: Literal["face", "saju", "compat"]
+    tags: dict[str, str]
+    body: str
+    source: str
+
+forehead_wide = KnowledgeCard(
+    card_id="face_forehead_wide",
+    domain="face",
+    tags={"part": "forehead", "shape": "wide", "topic": "personality"},
+    body="이마가 넓은 형태는 사고의 폭과 계획성에 관한 서술로 다루어진다. ...",
+    source="마의상법 · 신상전편",
+)
+
+gapmok_ilgan = KnowledgeCard(
+    card_id="saju_daymaster_gapmok",
+    domain="saju",
+    tags={"day_master": "갑목", "element": "목", "topic": "personality"},
+    body="갑목 일간은 곧게 자라는 나무에 비유되어 추진력과 원칙에 관한 서술로 다루어진다. ...",
+    source="연해자평 · 자평진전",
+)
+</code></pre>
+<p><strong>규모(v1 목표)</strong> : 관상 110장 · 사주 140장 · 궁합 80장 ≈ <strong>330장</strong></p>
+
+<!-- obsidian --><hr>
+<h2 data-heading="2. 보강 설계 전략">2. 보강 설계 전략</h2>
+<h3 data-heading="검색 키 (Enum 고정)">검색 키 (Enum 고정)</h3>
+<p>질의는 사용자가 입력하는 자연어가 아니라 <strong>결정적 엔진(FaceMesh 계측기 · 만세력 계산기)이 산출한 고정 값</strong>입니다. 값이 변형되어 들어올 여지가 없습니다.</p>
+
+도메인 | 검색 키 | 값 개수 | 산출 주체
+-- | -- | -- | --
+관상 | part × shape | 부위 5 × 형태 3~4 | 기하 계측 (P7 ④)
+사주 | day_master · ten_god · element_pattern | 10 · 10 · 5 | 만세력·오행 집계 (P8 ②③)
+궁합 | relation | 상생·상극·합·충·형·해 | 백엔드 5×5 표
 
 
 <h3 data-heading="RAG">RAG</h3>
@@ -49,6 +91,7 @@
 }
 </code></pre>
 <p>일간 "갑목"으로 검색하면 갑목 카드뿐 아니라 <strong>상위 오행(목) 일반 카드</strong>, 궁합에서는 <strong>상극 관계(경금) 카드</strong>까지 함께 끌어옵니다. 관상도 오행 5분류가 상위 계층이라 같은 구조를 씁니다.</p>
+
 <hr>
 <h2 data-heading="3. 데이터 흐름 - 색인과 조회">3. 데이터 흐름 - 색인과 조회</h2>
 <h3 data-heading="3-1) 오프라인 색인 (배치 · 사용자 요청 경로 밖)">3-1) 오프라인 색인 (배치 · 사용자 요청 경로 밖)</h3>
