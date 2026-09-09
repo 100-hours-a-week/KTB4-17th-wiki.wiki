@@ -1,9 +1,10 @@
 
 작성일 : 2026년 09월 03일  
-수정일 : 2026년 09월 08일  
+수정일 : 2026년 09월 09일  
 작성자 : [lena.cho](https://github.com/HyeerinCho), [yuta.jeong](https://github.com/hrunj1230)
 
 > 2026-09-08 확정: 사용자 권장안(A) 일괄 채택. 호출자는 Spring만. JSON camelCase. LLM 정본은 AI PostgreSQL, 화면 조회는 Spring+MySQL. 예시 JSON은 계약 예시이며 구현 후 실측으로 교체한다.
+2026-09-09 수정: 엔드포인트 줄이기 및 변경X, saju-reading 부분 스키마X -> 추가, 사주/관상 report 부분 나눠서 재정리, 사주 리딩 'job 핸들' -> 스키마로 재정리 
 
 ## 목차
 
