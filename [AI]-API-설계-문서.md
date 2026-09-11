@@ -4,7 +4,8 @@
 작성자 : [lena.cho](https://github.com/HyeerinCho), [yuta.jeong](https://github.com/hrunj1230)
 
 > 2026-09-08 확정: 사용자 권장안(A) 일괄 채택. 호출자는 Spring만. JSON camelCase. LLM 정본은 AI PostgreSQL, 화면 조회는 Spring+MySQL. 예시 JSON은 계약 예시이며 구현 후 실측으로 교체한다.<br/>
-2026-09-09 수정: 엔드포인트 줄이기 및 변경X, saju-reading 부분 스키마X -> 추가, 사주/관상 report 부분 나눠서 재정리, 사주 리딩 'job 핸들' -> 스키마로 재정리, 사주/관상report단 resultID -> result 변경
+   2026-09-09 수정: 엔드포인트 줄이기 및 변경X, saju-reading 부분 스키마X -> 추가, 사주/관상 report 부분 나눠서 재정리, 사주 리딩 'job 핸들' -> 스키마로 재정리, 사주/관상report단 resultID -> result 변경
+   2026-09-10 수정: 온보딩 페르소나 질문 - 성향 요약 파이프라인 압축 (build-answers + build-summary)
 
 ## 목차
 
@@ -20,27 +21,25 @@
 
 Base path: `/ai/api/v1`. 프론트는 호출하지 않는다.
 
-| HTTP Method | 엔드포인트 | 기능 설명 | 방식 | 비고 |
-| ----------- | --------- | -------- | ---- | ---- |
-| POST | `/personas/{buildId}/build-answers` | 현재 답변을 판정하고 다음 기본/추가 질문을 반환 | 동기 200 | 온보딩 문답 |
-| POST | `/personas/{buildId}/build-summary` | 10개 기본 문답을 4축 성향·특성으로 요약 | 동기 200 | 가치관 특성 요약 |
-| POST | `/personas/{personaId}/trait-extractions` | 연습 대화에서 성향·관심사 특성을 추출 | 동기 200 | 대화 기반 특성 |
-| POST | `/personas/{personaId}/style-extractions` | 마스킹된 내 발화에서 말투 프로필을 추출 | 동기 200 | 카카오톡 말투 |
-| POST | `/profile-images/{profileImageId}/verifications` | 프로필 사진의 정면 여부를 판정 | 동기 200 | 대표 사진 정면 |
-| POST | `/simulation-sessions/{sessionId}/runs` | 두 페르소나 가상 소개팅을 발화 단위 SSE로 스트리밍 | SSE | 시뮬레이션 |
-| POST | `/simulation-sessions/{sessionId}/reports` | 가상 소개팅을 분석해 궁합 리포트 생성 | 동기 200 | 시뮬 리포트 |
-| POST | `/practice-sessions/{sessionId}/messages` | 상대 페르소나가 연습 메시지에 응답 | 동기 200 | 연습 대화 |
-| POST | `/chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts` | 관계 마무리 메시지 초안 3개 생성 | 동기 200 | 대화 정리 초안 |
-| POST | `/chat-rooms/{roomId}/exit-delegations/{delegationId}/messages` | 선택한 초안을 발신문 1건으로 보정 | 동기 200 | 대화 정리 발신 |
-| POST | `/face-analyses` | 관상 분석 접수 | 비동기 202 | 관상, 구현 V2 |
-| POST | `/saju-readings` | 사주 풀이 접수 | 비동기 202 | 사주, 구현 V2 |
-| POST | `/face-compatibility-reports` | 두 관상 결과의 궁합 리포트 | 동기 200 | 관상 궁합, V2 |
-| POST | `/saju-compatibility-reports` | 두 사주 결과의 궁합 리포트 | 동기 200 | 사주 궁합, V2 |
-| GET | `/jobs/{jobId}` | 비동기 작업 상태 조회 (Spring 폴링 전용) | 동기 200 | 작업 상태 |
+| HTTP Method | 엔드포인트                                                           | 기능 설명                          | 방식         | 비고             |
+| ----------- | --------------------------------------------------------------- | ------------------------------ | ---------- | -------------- |
+| POST        | `/personas/{buildId}/build`                                     | 10개 기본 문답을 생성하고 4축 성향·특성으로 요약  | 동기 200     | 온보딩 문답 + 특성 요약 |
+| POST        | `/personas/{personaId}/style-extractions`                       | 카카오톡 대화에서 말투 프로필을 추출           | 비동기 202    | 카카오톡 말투        |
+| POST        | `/profile-images/{profileImageId}/verifications`                | 프로필 사진의 정면 여부를 판정              | 동기 200     | 대표 사진 정면       |
+| POST        | `/simulation-sessions/{sessionId}/runs`                         | 두 페르소나 가상 소개팅을 발화 단위 SSE로 스트리밍 | SSE        | 시뮬레이션          |
+| POST        | `/simulation-sessions/{sessionId}/reports`                      | 가상 소개팅을 분석해 궁합 리포트 생성          | 동기 200     | 시뮬 리포트         |
+| POST        | `/practice-sessions/{sessionId}/messages`                       | 상대 페르소나가 연습 메시지에 응답            | 동기 200     | 연습 대화          |
+| POST        | `/chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts`   | 관계 마무리 메시지 초안 3개 생성            | 동기 200     | 대화 정리 초안       |
+| POST        | `/chat-rooms/{roomId}/exit-delegations/{delegationId}/messages` | 선택한 초안을 발신문 1건으로 보정            | 동기 200     | 대화 정리 발신       |
+| POST        | `/face-analyses`                                                | 관상 분석 접수                       | 비동기 202    | 관상, 구현 V2      |
+| POST        | `/saju-readings`                                                | 사주 풀이 접수                       | 비동기 202    | 사주, 구현 V2      |
+| POST        | `/face-compatibility-reports`                                   | 두 관상 결과의 궁합 리포트                | 동기 200     | 관상 궁합, V2      |
+| POST        | `/saju-compatibility-reports`                                   | 두 사주 결과의 궁합 리포트                | 동기 200     | 사주 궁합, V2      |
+| GET         | `/jobs/{jobId}`                                                 | 비동기 작업 상태 조회 (Spring 폴링 전용)    | 동기 200     | 작업 상태          |
+| ~~POST~~    | ~~`/personas/{personaId}/trait-extractions`~~                   | ~~연습 대화에서 성향·관심사 특성을 추출~~      | ~~동기 200~~ | ~~대화 기반 특성~~   |
 
-공통 헤더: `X-Internal-Api-Key`. 사용자 JWT 금지.  
 에러: `{ "code", "message", "details" }`.  
-멱등: 백엔드 선발급 ID. 성공한 같은 ID 재요청은 모델을 다시 돌리지 않는다.
+멱등: 이미 성공한 동일 ID 에대한 재요청은 모델에 대한 호출로 처리하지 않고 결과값을 그대로 다시 반환한다.
 
 ---
 
@@ -48,107 +47,116 @@ Base path: `/ai/api/v1`. 프론트는 호출하지 않는다.
 
 ### 2.1 공통
 
-| 항목 | 값 |
-|------|-----|
-| JSON | camelCase (`memberId`) |
+| 항목    | 값                        |
+| ----- | ------------------------ |
+| JSON  | camelCase (`memberId`)   |
 | PG 컬럼 | snake_case (`member_id`) |
-| 시간 | UTC ISO 8601 |
-| 점수 | 정수 0~100 |
+| 시간    | UTC ISO 8601             |
+| 점수    | 정수 0~100. 단, `confidence`는 0~1 실수 |
 
-Spring은 추론에 필요한 최소 필드만 보낸다. 대화 히스토리·페르소나 프롬프트·카톡 원문·사진 바이트는 보내지 않는다. AI가 PostgreSQL에서 읽는다. 필드 제약의 정본은 [5. Pydantic 모델](#5-pydantic-모델)이다.
+Spring은 추론에 필요한 최소 필드만 보낸다. llm결과값은 PostgreSQL로 관리 .
+필드 제약의 정본은 [Pydantic 모델](#5-pydantic-모델)
 
 ### 2.2 엔드포인트별
 
-**POST `/personas/{buildId}/build-answers`**
+**POST `/personas/{buildId}/build`**
 
-- 입력: `memberId`, `step`(1~10), `questionKind`(BASE\|FOLLOW_UP), `questionSequence`, `question`, `answer`(1~200자). 이전 문답 없음.
-- 출력: `nextQuestion`, `completedBaseQuestions`, `totalBaseQuestions`(10), `completed`.
+- 기능: 10개 기본 문답을 생성하고 4축 성향·특성으로 요약
+- 입력: `memberId`, `questionKind`(BASE\|FOLLOW_UP), `answer`(1~200자).
+- 출력: `buildId`, `nextQuestion`, `completed`, `personalitySummary` 4축(`relationshipPace`, `conflictStyle`, `leisureStyle`, `contactFrequency`)
 - 무관 답변: 1회 되묻기, 두 번째는 다음 BASE. 되묻기는 10문항에 미포함.
-- 저장: `build_sessions`, `build_items`.
+- 저장: `member_id`,`build_sessions`, `build_items`, `step`(1~10),`context` ,`personalitySummary` 4축(`relationshipPace`, `conflictStyle`, `leisureStyle`, `contactFrequency`)
 
-**POST `/personas/{buildId}/build-summary`**
+**POST `/personas/{personaId}/style-extractions`** — 202
 
-- 입력: `memberId`, `personaId`. Q/A 원문 없음.
-- 출력: `personalitySummary` 4축(`relationshipPace`, `conflictStyle`, `leisureStyle`, `contactFrequency`) 각 `{summary≤20, description≤45}`, `traits[]`. 불가 시 summary=`아직 파악 중이에요`.
-- 저장: `persona`, `persona_trait`.
-
-**POST `/personas/{personaId}/trait-extractions`**
-
-- 입력: `memberId`, `sourceSessionId`.
-- 출력: `traits[]` (`COMMUNICATION`\|`INTEREST`\|`RELATIONSHIP`).
-- 저장: `persona_trait` upsert. 같은 세션 재요청은 `observationCount` 증가 없음.
-
-**POST `/personas/{personaId}/style-extractions`**
-
-- 입력: `memberId`, `sourceContentSha256`, `utterances[]`(Spring이 추출·마스킹한 내 발화, 최소 100건).
-- 출력: `communicationStyle` (`toneLabels`, `sentenceLength`, `emojiUsage`).
-- 저장: `persona.system_prompt` 갱신. **원문 txt 미저장.**
+- 기능: 카카오톡 대화에서 말투 프로필을 추출
+- 입력: `memberId`, `jobId`, `sourceContentSha256`, `utterances[]`(Spring이 추출·마스킹한 내 발화, 최소 100건).
+- 출력: `{ jobId, resourceType: STYLE_EXTRACTION, resourceId, status: QUEUED }`.
+- 저장: `member_id`,`persona.system_prompt` 갱신. **원문 txt 미저장.** 완료 시 Job `result`는 `CommunicationStyle` 전용 모델이다.
 
 **POST `/profile-images/{profileImageId}/verifications`**
 
+- 기능: 프로필 사진의 정면 여부를 판정
 - 입력: `memberId`, `imageUrl`(내부 호스트, 단기 토큰). 바이트·계측값 없음.
-- 출력: `isFrontal`, `confidence`, `reasonCode`, `reason`.
-- 저장: `photo_verification`. 원본 폐기는 Spring.
+- 출력: `profileImageId`, `isFrontal`, `confidence`, `reasonCode`, `reason`.
+- ~~저장: `photo_verification`. 원본 폐기는 Spring.~~
 
 **POST `/simulation-sessions/{sessionId}/runs`**
 
-- 입력: `memberId`, `myPersonaId`, `targetPersonaId`, `maxRounds=8`.
-- 출력: SSE. 발화 커밋 후에만 `message`. 16발화 후 `completed`. 재POST는 `max(sequenceNo)+1`부터.
-- 저장: `ai_simulation_session`, `ai_simulation_message`.
+- 기능: 두 페르소나 가상 소개팅을 발화 단위 SSE로 스트리밍
+- 입력: `memberId`, `targetId`.
+- 출력: SSE. 채팅 블럭 `message`. `status`.
+- ~~저장: `ai_simulation_session`, `ai_simulation_message`.~~
 
 **POST `/simulation-sessions/{sessionId}/reports`**
 
-- 입력: `memberId`, `reportId`. 세션 `ENDED`·16발화 전제. 대화 원문 없음.
-- 출력: `overallScore`, `summary`, `grades` 4개, `detailResult`.
-- 저장: `ai_simulation_report`. 동일 ID 재생성 금지.
+- 기능: 가상 소개팅을 분석해 궁합 리포트 생성
+- 입력: `memberId`, `message`.
+- 출력: `reportId`, `status`(`SUCCESS`\|`FAILED`), `reason`(실패 시).
+- 저장: `member_id`,`reportId`,`ai_simulation_report`. 리포트 본문은 DB 저장, 응답에는 상태만 반환.
 
 **POST `/practice-sessions/{sessionId}/messages`**
 
-- 입력: `memberId`, `messageId`, `userMessage`(1~500자). 히스토리 없음.
-- 출력: `aiResponse`, `status`, `completedTurns`. 최대 20턴. 실패는 턴 미소진.
-- 저장: `ai_practice_session`, `ai_practice_chat`.
+- 기능: 상대 페르소나가 연습 메시지에 응답
+- 입력: `memberId`, `targetId`,`messageId`, `userMessage`(1~500자). 히스토리 없음.
+- 출력: `sessionId`, `messageId`, `aiResponse`, `status`, `completedTurns`. 최대 20턴. 실패는 턴 미소진.
+- 저장: `member_id`, `target_id`,`message_id`,`ai_practice_session`, `ai_practice_chat`.
 
 **POST `/chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts`**
 
-- 입력: `requesterMemberId`, `tone`, `recentMessages` 최대 20턴 `{speaker, content}`. 전체 방 로그 없음.
-- 출력: `drafts` 길이 3.
-- 저장: `chat_delegation` + `draft_candidates`. `chat_room_id`는 논리 참조.
+- 기능: 관계 마무리 메시지 초안 3개 생성
+- 입력: `requesterMemberId`, `endType`, `recentMessages` 최대 20턴 `{speaker, content}`. 전체 방 로그 없음.
+- 출력: `roomId`,`endingMessages` .
+- 저장:`member_id`,`room_id`, `ending_messages`
 
-**POST `.../exit-delegations/{delegationId}/messages`**
+**POST `/chat-rooms/{roomId}/exit-delegations/{delegationId}/messages`**
 
-- 입력: `selectedDraftIndex` (0~2).
-- 출력: `message`, `recommendChatEnd`, `endReason`.
-- 저장: `selected_draft`, `final_message`.
+- 기능: 초안을 기반으로 종료 채팅 메시지 생성
+- 입력: `memberId`, `targetId`,`endType`, `recentMessages` 최대 20턴 ,`endingMessages`
+- 출력: `roomId`, `messageId`, `aiResponse`, `status`, `endTurns`,`endReason`.
+- 저장: `member_id`, `room_id`, `end_type`, `ending_messages`.
 
 **POST `/face-analyses`** — 202
 
+- 기능: 관상 분석 접수
 - 입력: `memberId`, `analysisId`, `jobId`, `profileImageId`, `measurementSchemaVersion`, `measurements`. 정면 통과 사진만. 계측값은 메모리만.
 - 출력: `{ jobId, resourceType: FACE_ANALYSIS, resourceId, status: QUEUED }`.
 - 저장: `face_analysis`, `ai_job`. 계측값 미저장. 완료 시 `face_analysis_result`.
 
-**POST `/face-compatibility-reports`** — 202
+**POST `/face-compatibility-reports`**
 
-- 입력: `compatibilityId`, `jobId`. 최초 1회만 `members`(두 사람 계측). 재생성 시 요약/계측 재전송 없음.
-- 출력: 완료 시 Job `result`에 `score` + 3문단 (`strengths`/`friction`/`advice`).
+- 기능: 두 관상 결과의 궁합 리포트
+- 입력: `compatibilityId`. 최초 1회만 `members`(두 사람 계측). 재생성 시 요약/계측 재전송 없음.
+- 출력: `compatibilityId`, `score`, `strengths`, `friction`, `advice`.
 - 저장: `face_compatibility`.
 
 **POST `/saju-readings`** — 202
 
+- 기능: 사주 풀이 접수
 - 입력: `memberId`, `analysisId`, `jobId`, `birthDate`, `birthTime?`, `calendarType`, `isLeapMonth?`, `gender`, `birthPlace?`. 이름 없음. 만 19세 미만 거절.
-- 출력: `{ jobId, resourceType, resourceId, status: QUEUED }`.
+- 출력: `{ jobId, resourceType: SAJU_ANALYSIS, resourceId, status: QUEUED }`.
 - 저장: `saju_analysis`, `ai_job`. 완료 시 `saju_analysis_result`.
 
-**POST `/saju-compatibility-reports`** — 202
+**POST `/saju-compatibility-reports`**
 
-- 입력: `compatibilityId`, `jobId`. 최초 1회만 `members`(두 사람 사주 계측). 재생성 시 요약/생년월시/계측 재전송 없음.
-- 출력: 완료 시 Job `result`에 `score` + 3문단 (`fiveElementBasis`/`relationshipPattern`/`caution`).
+- 기능: 두 사주 결과의 궁합 리포트
+- 입력: `compatibilityId`. 최초 1회만 `members`(두 사람 사주 계측). 재생성 시 요약/생년월시/계측 재전송 없음.
+- 출력: `compatibilityId`, `score`, `fiveElementBasis`, `relationshipPattern`, `caution`.
 - 저장: `saju_compatibility`.
 
 **GET `/jobs/{jobId}`**
 
+- 기능: 비동기 작업 상태 조회 (Spring 폴링 전용)
 - 입력: path의 jobId만. 프론트 호출 금지.
 - 출력: `status`, `progress`(단조 비감소), `result` 또는 `error`.
 - 저장: 없음. `ai_job` 읽기.
+
+~~**POST `/personas/{personaId}/trait-extractions`**~~
+
+- ~~기능: 연습 대화에서 성향·관심사 특성을 추출~~
+- ~~입력: `memberId`, `sourceSessionId`.~~
+- ~~출력: `traits[]` (`COMMUNICATION`\|`INTEREST`\|`RELATIONSHIP`).~~
+- ~~저장: `persona_trait` upsert. 같은 세션 재요청은 `observationCount` 증가 없음.~~
 
 ---
 
@@ -169,7 +177,7 @@ Spring은 추론에 필요한 최소 필드만 보낸다. 대화 히스토리·�
                                  +-- JSON 또는 SSE --> Spring이 MySQL 투영 후 프론트에 응답
 ```
 
-강화되는 기능: 내 페르소나, 가상 소개팅, 연습 대화, 정면 사진 품질, 관상·사주(V2), 대화 정리 위임.
+강화되는 기능: 내 페르소나, 가상 소개팅, 연습 대화, 정면 사진 품질, 카카오톡 말투 추출, 관상·사주(V2), 대화 종료 위임.
 
 충돌 시 AI PostgreSQL이 본문에서 이긴다. Spring은 같은 선발급 ID로 재호출해 투영만 고친다. 쿼터는 성공 확정 전에 hold만 한다.
 
@@ -179,65 +187,93 @@ Spring은 추론에 필요한 최소 필드만 보낸다. 대화 히스토리·�
 
 아래는 **계약 예시**다. FastAPI 구현 후 TestClient 실측으로 교체한다.
 
-### 4.1 문답
+### 4.1 온보딩 문답 + 성향 요약
 
-요청 `POST /ai/api/v1/personas/{buildId}/build-answers`
+요청 `POST /ai/api/v1/personas/{buildId}/build`
 
 ```json
 {
   "memberId": 1001,
-  "step": 1,
   "questionKind": "BASE",
-  "questionSequence": 1,
-  "question": "쉬는 날에는 주로 무엇을 하나요?",
   "answer": "친구와 전시를 보거나 조용한 카페에 가요."
 }
 ```
 
-응답 200
+응답 200 (진행 중)
 
 ```json
 {
   "buildId": "3ad4d4fb-6097-4ff1-888d-9b0ad9980ad2",
-  "accepted": true,
-  "completedBaseQuestions": 1,
-  "totalBaseQuestions": 10,
   "nextQuestion": {
-    "step": 2,
     "questionKind": "BASE",
-    "questionSequence": 1,
     "question": "갈등이 생기면 바로 대화하는 편인가요?"
   },
-  "completed": false
+  "completed": false,
+  "personalitySummary": null
 }
 ```
 
-### 4.2 요약
-
-요청 `POST /ai/api/v1/personas/{buildId}/build-summary`
-
-```json
-{ "memberId": 1001, "personaId": 7001 }
-```
-
-응답 200
+응답 200 (10문항 완료 시)
 
 ```json
 {
-  "personaId": 7001,
+  "buildId": "3ad4d4fb-6097-4ff1-888d-9b0ad9980ad2",
+  "nextQuestion": null,
+  "completed": true,
   "personalitySummary": {
     "relationshipPace": { "summary": "천천히 알아가는 편", "description": "신뢰가 쌓인 뒤 관계를 깊게 만드는 편이에요." },
     "conflictStyle": { "summary": "대화로 바로 조율", "description": "감정을 정리한 뒤 문제를 직접 이야기해요." },
     "leisureStyle": { "summary": "잔잔한 문화 생활", "description": "전시와 카페처럼 여유 있는 활동을 좋아해요." },
     "contactFrequency": { "summary": "규칙적인 연락 선호", "description": "짧더라도 꾸준히 안부를 나누길 바라요." }
+  }
+}
+```
+
+### 4.2 카카오톡 말투 추출
+
+요청 `POST /ai/api/v1/personas/{personaId}/style-extractions` → 202
+
+```json
+{
+  "memberId": 1001,
+  "jobId": "job_style_5001",
+  "sourceContentSha256": "a1b2c3d4e5f6...64자hex",
+  "utterances": ["ㅋㅋ 그치", "오 진짜?", "... 100건 이상 ..."]
+}
+```
+
+응답 202
+
+```json
+{
+  "jobId": "job_style_5001",
+  "resourceType": "STYLE_EXTRACTION",
+  "resourceId": 5001,
+  "status": "QUEUED"
+}
+```
+
+`GET /ai/api/v1/jobs/job_style_5001` 완료 시
+
+```json
+{
+  "jobId": "job_style_5001",
+  "resourceType": "STYLE_EXTRACTION",
+  "resourceId": 5001,
+  "status": "COMPLETED",
+  "progress": 100,
+  "result": {
+    "toneLabels": ["친근함", "캐주얼"],
+    "sentenceLength": "SHORT",
+    "emojiUsage": "HIGH"
   },
-  "traits": [{ "category": "INTEREST", "label": "전시관람", "observationCount": 1 }]
+  "error": null
 }
 ```
 
 ### 4.3 정면 판정
 
-요청
+요청 `POST /ai/api/v1/profile-images/{profileImageId}/verifications`
 
 ```json
 {
@@ -265,6 +301,7 @@ Spring은 추론에 필요한 최소 필드만 보낸다. 대화 히스토리·�
 ```json
 {
   "memberId": 1001,
+  "targetId": 2001,
   "messageId": 8201,
   "userMessage": "주말에는 보통 무엇을 하세요?"
 }
@@ -276,28 +313,118 @@ Spring은 추론에 필요한 최소 필드만 보낸다. 대화 히스토리·�
 {
   "sessionId": 8101,
   "messageId": 8201,
-  "status": "COMPLETED",
   "aiResponse": "저는 전시를 보거나 동네를 산책해요. 어떤 걸 좋아하세요?",
+  "status": "COMPLETED",
   "completedTurns": 4
 }
 ```
 
-### 4.5 시뮬 SSE (발췌)
+### 4.5 시뮬 SSE
 
-요청 `{ "memberId": 1001, "myPersonaId": 7001, "targetPersonaId": 7002, "maxRounds": 8 }`
+요청 `POST /ai/api/v1/simulation-sessions/{sessionId}/runs`
 
-```text
-event: started
-data: {"sessionId":9001,"status":"RUNNING","maxRounds":8}
-
-event: message
-data: {"sessionId":9001,"sequenceNo":1,"round":1,"speaker":"MY_PERSONA","content":"안녕하세요. 오늘 만나서 반가워요!"}
-
-event: completed
-data: {"sessionId":9001,"status":"ENDED","completedRounds":8,"messageCount":16}
+```json
+{ "memberId": 1001, "targetId": 2001 }
 ```
 
-### 4.6 관상 접수와 Job 조회
+```text
+event: message
+data: {"sessionId":9001,"message":"안녕하세요. 오늘 만나서 반가워요!","status":"RUNNING"}
+
+event: message
+data: {"sessionId":9001,"message":"반가워요! 오늘 날씨가 좋네요.","status":"RUNNING"}
+
+event: completed
+data: {"sessionId":9001,"message":null,"status":"ENDED"}
+```
+
+### 4.6 시뮬 리포트
+
+요청 `POST /ai/api/v1/simulation-sessions/{sessionId}/reports`
+
+```json
+{ "memberId": 1001, "message": "시뮬레이션 대화 내용 요약..." }
+```
+
+응답 200 (성공)
+
+```json
+{
+  "reportId": 9501,
+  "status": "SUCCESS",
+  "reason": null
+}
+```
+
+응답 200 (실패)
+
+```json
+{
+  "reportId": 9501,
+  "status": "FAILED",
+  "reason": "대화 내용이 분석에 충분하지 않습니다."
+}
+```
+
+### 4.7 대화 종료 초안
+
+요청 `POST /ai/api/v1/chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts`
+
+```json
+{
+  "requesterMemberId": 1001,
+  "endType": "GENTLE",
+  "recentMessages": [
+    { "speaker": "REQUESTER", "content": "요즘 바쁘신가 봐요." },
+    { "speaker": "TARGET", "content": "네 좀 정신없었어요." }
+  ]
+}
+```
+
+응답 200
+
+```json
+{
+  "roomId": 5001,
+  "endingMessages": [
+    "바쁘신 와중에 연락해 주셔서 고마웠어요. 서로 좋은 인연으로 남으면 좋겠습니다.",
+    "짧은 시간이었지만 즐거웠어요. 앞으로도 좋은 일만 가득하길 바랄게요.",
+    "대화 나눌 수 있어서 좋았어요. 좋은 만남 이어가시길 응원합니다."
+  ]
+}
+```
+
+### 4.8 대화 종료 메시지
+
+요청 `POST /ai/api/v1/chat-rooms/{roomId}/exit-delegations/{delegationId}/messages`
+
+```json
+{
+  "memberId": 1001,
+  "targetId": 2001,
+  "endType": "GENTLE",
+  "recentMessages": [
+    { "speaker": "REQUESTER", "content": "요즘 바쁘신가 봐요." },
+    { "speaker": "TARGET", "content": "네 좀 정신없었어요." }
+  ],
+  "endingMessages": ["바쁘신 와중에 연락해 주셔서 고마웠어요. 서로 좋은 인연으로 남으면 좋겠습니다."]
+}
+```
+
+응답 200
+
+```json
+{
+  "roomId": 5001,
+  "messageId": 6001,
+  "aiResponse": "바쁘신 와중에 연락해 주셔서 고마웠어요. 서로 좋은 인연으로 남으면 좋겠습니다. 좋은 하루 보내세요.",
+  "status": "SUCCESS",
+  "endTurns": 1,
+  "endReason": "상호 합의 종료"
+}
+```
+
+### 4.9 관상 접수와 Job 조회
 
 요청 `POST /ai/api/v1/face-analyses` → 202
 
@@ -312,9 +439,13 @@ data: {"sessionId":9001,"status":"ENDED","completedRounds":8,"messageCount":16}
 }
 ```
 
-응답 202 `{ "jobId": "job_face_4001", "resourceType": "FACE_ANALYSIS", "resourceId": 4001, "status": "QUEUED" }`
+응답 202
 
-`GET /ai/api/v1/jobs/job_face_4001` 응답 200 (계약 예시)
+```json
+{ "jobId": "job_face_4001", "resourceType": "FACE_ANALYSIS", "resourceId": 4001, "status": "QUEUED" }
+```
+
+`GET /ai/api/v1/jobs/job_face_4001` 완료 시
 
 ```json
 {
@@ -328,9 +459,33 @@ data: {"sessionId":9001,"status":"ENDED","completedRounds":8,"messageCount":16}
 }
 ```
 
-### 4.6 사주 접수와 Job 조회
+### 4.10 관상 궁합
 
-요청 `POST /ai/api/v1/saju-readings` → 202
+요청 `POST /ai/api/v1/face-compatibility-reports`
+
+```json
+{
+  "compatibilityId": 6001,
+  "members": [
+    { "resultId": 4001, "faceShape": "OVAL", "foreheadWidthRatio": 0.82 },
+    { "resultId": 4002, "faceShape": "ROUND", "foreheadWidthRatio": 0.75 }
+  ]
+}
+```
+
+응답 200
+
+```json
+{
+  "compatibilityId": 6001,
+  "score": 78,
+  "strengths": "두 사람 모두 안정적인 인상으로 편안한 분위기를 만들어요.",
+  "friction": "이목구비 균형 차이로 첫인상 온도차가 있을 수 있어요.",
+  "advice": "서로의 표정 변화에 관심을 기울이면 더 깊은 소통이 됩니다."
+}
+```
+
+### 4.11 사주 접수와 Job 조회
 
 요청 `POST /ai/api/v1/saju-readings` → 202
 
@@ -349,15 +504,18 @@ data: {"sessionId":9001,"status":"ENDED","completedRounds":8,"messageCount":16}
 
 `birthTime` nullable(모르면 `null`) · `calendarType` `SOLAR`\|`LUNAR` · `gender` `MALE`\|`FEMALE` · `isLeapMonth`·`birthPlace` 선택
 
+응답 202
 
-응답 202 `{ "jobId": "job_saju_4001", "resourceType": "SAJU_READING", "resourceId": 4001, "status": "QUEUED" }`
+```json
+{ "jobId": "job_saju_4001", "resourceType": "SAJU_ANALYSIS", "resourceId": 4001, "status": "QUEUED" }
+```
 
-`GET /ai/api/v1/jobs/job_saju_4001` 응답 200 (계약 예시)
+`GET /ai/api/v1/jobs/job_saju_4001` 완료 시
 
 ```json
 {
   "jobId": "job_saju_4001",
-  "resourceType": "SAJU_READING",
+  "resourceType": "SAJU_ANALYSIS",
   "resourceId": 4001,
   "status": "COMPLETED",
   "progress": 100,
@@ -372,7 +530,7 @@ data: {"sessionId":9001,"status":"ENDED","completedRounds":8,"messageCount":16}
     },
     "dayMaster": { "stem": "丁", "element": "FIRE", "ko": "정화(丁火)" },
     "elements": { "wood": 1, "fire": 3, "earth": 2, "metal": 0, "water": 2 },
-    "summary": "정화(丁火) 일간으로 온화하면서도 심지가 뚜렷한 기질이에요. 화 기운이 강한 편이라 추진력이 좋지만, 금(金) 기운이 비어 있어 마무리와 절제가 과제로 남습니다."
+    "summary": "정화(丁火) 일간으로 온화하면서도 심지가 뚜렷한 기질이에요."
   },
   "error": null
 }
@@ -383,7 +541,7 @@ data: {"sessionId":9001,"status":"ENDED","completedRounds":8,"messageCount":16}
 ```json
 {
   "result": {
-    "resultId": 4002,
+    "readingId": 4002,
     "birthTimeKnown": false,
     "pillars": {
       "year":  { "stem": "壬", "branch": "午", "ko": "임오" },
@@ -398,29 +556,53 @@ data: {"sessionId":9001,"status":"ENDED","completedRounds":8,"messageCount":16}
 }
 ```
 
-### 4.8 사주 궁합 재생성
+### 4.12 사주 궁합
 
-요청 `POST /ai/api/v1/saju-compatibility-reports` → 202
+요청 `POST /ai/api/v1/saju-compatibility-reports` — 최초 생성
 
 ```json
 {
   "compatibilityId": 7001,
-  "jobId": "job_saju_cp_7002"
+  "members": [
+    { "readingId": 4001, "pillars": { "year": "임오", "month": "계축", "day": "정사", "hour": "정미" } },
+    { "readingId": 4003, "pillars": { "year": "경진", "month": "기묘", "day": "갑자", "hour": "을축" } }
+  ]
 }
 ```
 
-응답 202
+응답 200
 
 ```json
 {
-  "jobId": "job_saju_cp_7002",
-  "resourceType": "SAJU_COMPATIBILITY",
-  "resourceId": 7001,
-  "status": "QUEUED"
+  "compatibilityId": 7001,
+  "score": 72,
+  "fiveElementBasis": "화(火)와 목(木)이 상생하여 에너지 흐름이 자연스러워요.",
+  "relationshipPattern": "한쪽이 이끌고 다른 쪽이 받쳐주는 보완형 관계에요.",
+  "caution": "금(金) 기운이 양쪽 모두 약해 현실적 판단에서 마찰이 생길 수 있어요."
 }
 ```
 
-### 4.9 오류 예시
+요청 — 재생성 (members 없이)
+
+```json
+{
+  "compatibilityId": 7001
+}
+```
+
+응답 200
+
+```json
+{
+  "compatibilityId": 7001,
+  "score": 74,
+  "fiveElementBasis": "화(火)와 목(木)이 상생하여 에너지 흐름이 자연스러워요.",
+  "relationshipPattern": "서로의 부족한 기운을 채워주는 보완형 궁합이에요.",
+  "caution": "금(金) 기운 부족으로 계획 실행력에서 갈등이 생길 수 있어요."
+}
+```
+
+### 4.13 오류 예시
 
 답변 201자 → 422
 
@@ -446,12 +628,10 @@ FastAPI 구현 계약이다. Pydantic v2, 파이썬 3.11+ (`StrEnum`). JSON은 c
 
 | 엔드포인트 | Request | Response |
 |-----------|---------|----------|
-| `POST /personas/{buildId}/build-answers` | `BuildAnswerRequest` | `BuildAnswerResponse` |
-| `POST /personas/{buildId}/build-summary` | `BuildSummaryRequest` | `BuildSummaryResponse` |
-| `POST /personas/{personaId}/trait-extractions` | `TraitExtractionRequest` | `TraitExtractionResponse` |
-| `POST /personas/{personaId}/style-extractions` | `StyleExtractionRequest` | `StyleExtractionResponse` |
+| `POST /personas/{buildId}/build` | `BuildRequest` | `BuildResponse` |
+| `POST /personas/{personaId}/style-extractions` | `StyleExtractionRequest` | `JobHandleResponse` (202) |
 | `POST /profile-images/{profileImageId}/verifications` | `PhotoVerificationRequest` | `PhotoVerificationResponse` |
-| `POST /simulation-sessions/{sessionId}/runs` | `SimulationRunRequest` | SSE `SimulationStartedEvent` / `SimulationMessageEvent` / `SimulationCompletedEvent` |
+| `POST /simulation-sessions/{sessionId}/runs` | `SimulationRunRequest` | SSE `SimulationMessageEvent` / `SimulationCompletedEvent` |
 | `POST /simulation-sessions/{sessionId}/reports` | `SimulationReportRequest` | `SimulationReportResponse` |
 | `POST /practice-sessions/{sessionId}/messages` | `PracticeMessageRequest` | `PracticeMessageResponse` |
 | `POST /chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts` | `ExitDraftsRequest` | `ExitDraftsResponse` |
@@ -462,6 +642,7 @@ FastAPI 구현 계약이다. Pydantic v2, 파이썬 3.11+ (`StrEnum`). JSON은 c
 | `POST /saju-compatibility-reports` | `SajuCompatibilityRequest` | `SajuCompatibilityResponse` |
 | `GET /jobs/{jobId}` | path만 | `JobStatusResponse` |
 | 공통 에러 | | `ErrorResponse` |
+| ~~`POST /personas/{personaId}/trait-extractions`~~ | ~~`TraitExtractionRequest`~~ | ~~`TraitExtractionResponse`~~ |
 
 ### 5.2 스키마 코드
 
@@ -494,12 +675,6 @@ class QuestionKind(StrEnum):
     FOLLOW_UP = "FOLLOW_UP"
 
 
-class TraitCategory(StrEnum):
-    COMMUNICATION = "COMMUNICATION"
-    INTEREST = "INTEREST"
-    RELATIONSHIP = "RELATIONSHIP"
-
-
 class SentenceLength(StrEnum):
     SHORT = "SHORT"
     MEDIUM = "MEDIUM"
@@ -521,22 +696,25 @@ class ReasonCode(StrEnum):
 
 
 class SimulationStatus(StrEnum):
-    READY = "READY"
     RUNNING = "RUNNING"
     ENDED = "ENDED"
-    CANCELED = "CANCELED"
     FAILED = "FAILED"
-
-
-class SimulationSpeaker(StrEnum):
-    MY_PERSONA = "MY_PERSONA"
-    TARGET_PERSONA = "TARGET_PERSONA"
 
 
 class PracticeChatStatus(StrEnum):
-    GENERATING = "GENERATING"
     COMPLETED = "COMPLETED"
     FAILED = "FAILED"
+
+
+class ReportStatus(StrEnum):
+    SUCCESS = "SUCCESS"
+    FAILED = "FAILED"
+
+
+class EndType(StrEnum):
+    GENTLE = "GENTLE"
+    DIRECT = "DIRECT"
+    CASUAL = "CASUAL"
 
 
 class DelegationSpeaker(StrEnum):
@@ -555,20 +733,17 @@ class JobStatus(StrEnum):
 class ResourceType(StrEnum):
     FACE_ANALYSIS = "FACE_ANALYSIS"
     SAJU_ANALYSIS = "SAJU_ANALYSIS"
+    STYLE_EXTRACTION = "STYLE_EXTRACTION"
+
+
+class CalendarType(StrEnum):
+    SOLAR = "SOLAR"
+    LUNAR = "LUNAR"
 
 
 class Gender(StrEnum):
     FEMALE = "FEMALE"
     MALE = "MALE"
-
-
-class Grade(StrEnum):
-    A = "A"
-    B = "B"
-    C = "C"
-    D = "D"
-    E = "E"
-    F = "F"
 
 
 Score = Annotated[int, Field(ge=0, le=100)]
@@ -596,16 +771,13 @@ class ErrorResponse(ApiModel):
 
 
 # ---------------------------------------------------------------------------
-# 문답
+# 온보딩 문답 + 성향 요약  POST /personas/{buildId}/build
 # ---------------------------------------------------------------------------
 
 
-class BuildAnswerRequest(ApiModel):
+class BuildRequest(ApiModel):
     member_id: int = Field(..., ge=1)
-    step: int = Field(..., ge=1, le=10)
     question_kind: QuestionKind
-    question_sequence: int = Field(..., ge=1)
-    question: NonEmpty
     answer: str = Field(..., min_length=1, max_length=200)
 
     @field_validator("answer")
@@ -617,32 +789,8 @@ class BuildAnswerRequest(ApiModel):
 
 
 class NextQuestion(ApiModel):
-    step: int = Field(..., ge=1, le=10)
     question_kind: QuestionKind
-    question_sequence: int = Field(..., ge=1)
     question: NonEmpty
-
-
-class BuildAnswerResponse(ApiModel):
-    build_id: UUID
-    accepted: bool
-    completed_base_questions: int = Field(..., ge=0, le=10)
-    total_base_questions: Literal[10] = 10
-    next_question: NextQuestion | None = None
-    completed: bool
-
-    @model_validator(mode="after")
-    def next_question_matches_completed(self) -> BuildAnswerResponse:
-        if self.completed and self.next_question is not None:
-            raise ValueError("completed_must_not_include_next_question")
-        if not self.completed and self.next_question is None:
-            raise ValueError("incomplete_must_include_next_question")
-        return self
-
-
-# ---------------------------------------------------------------------------
-# 요약 · 특성 · 말투
-# ---------------------------------------------------------------------------
 
 
 class AxisSummary(ApiModel):
@@ -657,36 +805,31 @@ class PersonalitySummary(ApiModel):
     contact_frequency: AxisSummary
 
 
-class TraitItem(ApiModel):
-    category: TraitCategory
-    label: str = Field(..., min_length=1, max_length=20)
-    observation_count: int = Field(..., ge=1)
+class BuildResponse(ApiModel):
+    build_id: UUID
+    next_question: NextQuestion | None = None
+    completed: bool
+    personality_summary: PersonalitySummary | None = None
+
+    @model_validator(mode="after")
+    def consistency(self) -> "BuildResponse":
+        if self.completed and self.next_question is not None:
+            raise ValueError("completed_must_not_include_next_question")
+        if not self.completed and self.next_question is None:
+            raise ValueError("incomplete_must_include_next_question")
+        if self.completed and self.personality_summary is None:
+            raise ValueError("completed_must_include_personality_summary")
+        return self
 
 
-class BuildSummaryRequest(ApiModel):
-    member_id: int = Field(..., ge=1)
-    persona_id: int = Field(..., ge=1)
-
-
-class BuildSummaryResponse(ApiModel):
-    persona_id: int
-    personality_summary: PersonalitySummary
-    traits: list[TraitItem]
-
-
-class TraitExtractionRequest(ApiModel):
-    member_id: int = Field(..., ge=1)
-    source_session_id: int = Field(..., ge=1)
-
-
-class TraitExtractionResponse(ApiModel):
-    persona_id: int
-    source_session_id: int
-    traits: list[TraitItem]
+# ---------------------------------------------------------------------------
+# 카카오톡 말투 추출  POST /personas/{personaId}/style-extractions — 202
+# ---------------------------------------------------------------------------
 
 
 class StyleExtractionRequest(ApiModel):
     member_id: int = Field(..., ge=1)
+    job_id: str = Field(..., min_length=1, max_length=100)
     source_content_sha256: str = Field(..., pattern=r"^[0-9a-f]{64}$")
     utterances: list[str] = Field(..., min_length=100)
 
@@ -700,18 +843,17 @@ class StyleExtractionRequest(ApiModel):
 
 
 class CommunicationStyle(ApiModel):
+    """Job 완료 시 result에 포함되는 말투 프로필."""
     tone_labels: list[str] = Field(..., min_length=1)
     sentence_length: SentenceLength
     emoji_usage: EmojiUsage
 
 
-class StyleExtractionResponse(ApiModel):
-    persona_id: int
-    communication_style: CommunicationStyle
+# 즉시 응답은 JobHandleResponse(202). CommunicationStyle은 Job result에 포함.
 
 
 # ---------------------------------------------------------------------------
-# 정면 판정
+# 정면 판정  POST /profile-images/{profileImageId}/verifications
 # ---------------------------------------------------------------------------
 
 
@@ -728,7 +870,7 @@ class PhotoVerificationResponse(ApiModel):
     reason: str | None = None
 
     @model_validator(mode="after")
-    def reason_when_not_frontal(self) -> PhotoVerificationResponse:
+    def reason_when_not_frontal(self) -> "PhotoVerificationResponse":
         if self.is_frontal:
             if self.reason_code is not None or self.reason is not None:
                 raise ValueError("frontal_must_not_include_reason")
@@ -738,83 +880,59 @@ class PhotoVerificationResponse(ApiModel):
 
 
 # ---------------------------------------------------------------------------
-# 시뮬
+# 시뮬레이션  POST /simulation-sessions/{sessionId}/runs (SSE)
 # ---------------------------------------------------------------------------
 
 
 class SimulationRunRequest(ApiModel):
     member_id: int = Field(..., ge=1)
-    my_persona_id: int = Field(..., ge=1)
-    target_persona_id: int = Field(..., ge=1)
-    max_rounds: Literal[8] = 8
-
-    @model_validator(mode="after")
-    def distinct_personas(self) -> SimulationRunRequest:
-        if self.my_persona_id == self.target_persona_id:
-            raise ValueError("my_persona_and_target_must_differ")
-        return self
-
-
-class SimulationStartedEvent(ApiModel):
-    session_id: int
-    status: Literal[SimulationStatus.RUNNING] = SimulationStatus.RUNNING
-    max_rounds: Literal[8] = 8
+    target_id: int = Field(..., ge=1)
 
 
 class SimulationMessageEvent(ApiModel):
     session_id: int
-    sequence_no: int = Field(..., ge=1, le=16)
-    round: int = Field(..., ge=1, le=8)
-    speaker: SimulationSpeaker
-    content: str = Field(..., min_length=1, max_length=80)
+    message: str | None = None
+    status: SimulationStatus
 
 
 class SimulationCompletedEvent(ApiModel):
     session_id: int
+    message: None = None
     status: Literal[SimulationStatus.ENDED] = SimulationStatus.ENDED
-    completed_rounds: Literal[8] = 8
-    message_count: Literal[16] = 16
+
+
+# ---------------------------------------------------------------------------
+# 시뮬 리포트  POST /simulation-sessions/{sessionId}/reports
+# ---------------------------------------------------------------------------
 
 
 class SimulationReportRequest(ApiModel):
     member_id: int = Field(..., ge=1)
-    report_id: int = Field(..., ge=1)
-
-
-class SimulationGrades(ApiModel):
-    conversation_flow: Grade
-    question_exchange: Grade
-    interest_expression: Grade
-    initiative_balance: Grade
-
-
-class MatchingPoint(ApiModel):
-    text: NonEmpty
-    evidence_sequence_nos: list[int] = Field(..., min_length=1)
-
-
-class SimulationDetailResult(ApiModel):
-    matching_points: list[MatchingPoint]
-    conflict_points: list[MatchingPoint]
-    recommended_openers: list[str]
+    message: NonEmpty
 
 
 class SimulationReportResponse(ApiModel):
     report_id: int
-    session_id: int
-    overall_score: Score
-    summary: NonEmpty
-    grades: SimulationGrades
-    detail_result: SimulationDetailResult
+    status: ReportStatus
+    reason: str | None = None
+
+    @model_validator(mode="after")
+    def reason_on_failure(self) -> "SimulationReportResponse":
+        if self.status == ReportStatus.FAILED and not self.reason:
+            raise ValueError("failed_must_include_reason")
+        if self.status == ReportStatus.SUCCESS and self.reason is not None:
+            raise ValueError("success_must_not_include_reason")
+        return self
 
 
 # ---------------------------------------------------------------------------
-# 연습 대화
+# 연습 대화  POST /practice-sessions/{sessionId}/messages
 # ---------------------------------------------------------------------------
 
 
 class PracticeMessageRequest(ApiModel):
     member_id: int = Field(..., ge=1)
+    target_id: int = Field(..., ge=1)
     message_id: int = Field(..., ge=1)
     user_message: str = Field(..., min_length=1, max_length=500)
 
@@ -822,13 +940,13 @@ class PracticeMessageRequest(ApiModel):
 class PracticeMessageResponse(ApiModel):
     session_id: int
     message_id: int
-    status: PracticeChatStatus
     ai_response: str | None = None
+    status: PracticeChatStatus
     completed_turns: int = Field(..., ge=0, le=20)
 
 
 # ---------------------------------------------------------------------------
-# 종료 위임
+# 대화 종료 위임  POST /chat-rooms/{roomId}/exit-delegations/{delegationId}/...
 # ---------------------------------------------------------------------------
 
 
@@ -839,23 +957,29 @@ class RecentMessage(ApiModel):
 
 class ExitDraftsRequest(ApiModel):
     requester_member_id: int = Field(..., ge=1)
-    tone: str = Field(..., min_length=1, max_length=20)
+    end_type: EndType
     recent_messages: list[RecentMessage] = Field(..., min_length=1, max_length=20)
 
 
 class ExitDraftsResponse(ApiModel):
-    delegation_id: int
-    drafts: list[str] = Field(..., min_length=3, max_length=3)
+    room_id: int
+    ending_messages: list[str] = Field(..., min_length=3, max_length=3)
 
 
 class ExitMessageRequest(ApiModel):
-    selected_draft_index: int = Field(..., ge=0, le=2)
+    member_id: int = Field(..., ge=1)
+    target_id: int = Field(..., ge=1)
+    end_type: EndType
+    recent_messages: list[RecentMessage] = Field(..., min_length=1, max_length=20)
+    ending_messages: list[str] = Field(..., min_length=1)
 
 
 class ExitMessageResponse(ApiModel):
-    delegation_id: int
-    message: NonEmpty
-    recommend_chat_end: bool
+    room_id: int
+    message_id: int
+    ai_response: NonEmpty
+    status: ReportStatus
+    end_turns: int = Field(..., ge=0)
     end_reason: str | None = None
 
 
@@ -897,7 +1021,10 @@ class SajuReadingRequest(ApiModel):
     job_id: str = Field(..., min_length=1, max_length=100)
     birth_date: date
     birth_time: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    calendar_type: CalendarType
+    is_leap_month: bool = False
     gender: Gender
+    birth_place: str | None = Field(default=None, max_length=100)
 
     @field_validator("birth_date")
     @classmethod
@@ -911,58 +1038,97 @@ class SajuReadingRequest(ApiModel):
         return value
 
 
+# -- 관상 궁합 --
+
+
+class FaceCompatibilityMember(ApiModel):
+    result_id: int = Field(..., ge=1)
+    face_shape: str | None = None
+    forehead_width_ratio: float | None = None
+
+
 class FaceCompatibilityRequest(ApiModel):
-    member_id: int = Field(..., ge=1)
     compatibility_id: int = Field(..., ge=1)
-    member_result_id: int = Field(..., ge=1)
-    target_result_id: int = Field(..., ge=1)
-
-    @model_validator(mode="after")
-    def distinct_results(self) -> FaceCompatibilityRequest:
-        if self.member_result_id == self.target_result_id:
-            raise ValueError("member_and_target_result_must_differ")
-        return self
-
-
-class FaceCompatibilityReport(ApiModel):
-    strengths: NonEmpty
-    friction: NonEmpty
-    advice: NonEmpty
+    members: list[FaceCompatibilityMember] | None = Field(default=None, min_length=2, max_length=2)
 
 
 class FaceCompatibilityResponse(ApiModel):
     compatibility_id: int
     score: Score
-    detail_report: FaceCompatibilityReport
+    strengths: NonEmpty
+    friction: NonEmpty
+    advice: NonEmpty
+
+
+# -- 사주 궁합 --
+
+
+class SajuPillarsSummary(ApiModel):
+    year: str
+    month: str
+    day: str
+    hour: str | None = None
+
+
+class SajuCompatibilityMember(ApiModel):
+    reading_id: int = Field(..., ge=1)
+    pillars: SajuPillarsSummary
 
 
 class SajuCompatibilityRequest(ApiModel):
-    member_id: int = Field(..., ge=1)
     compatibility_id: int = Field(..., ge=1)
-    requester_result_id: int = Field(..., ge=1)
-    target_result_id: int = Field(..., ge=1)
-
-    @model_validator(mode="after")
-    def distinct_results(self) -> SajuCompatibilityRequest:
-        if self.requester_result_id == self.target_result_id:
-            raise ValueError("requester_and_target_result_must_differ")
-        return self
-
-
-class SajuCompatibilityReport(ApiModel):
-    five_element_basis: NonEmpty
-    relationship_pattern: NonEmpty
-    caution: NonEmpty
+    members: list[SajuCompatibilityMember] | None = Field(default=None, min_length=2, max_length=2)
 
 
 class SajuCompatibilityResponse(ApiModel):
     compatibility_id: int
     score: Score
-    detail_result: SajuCompatibilityReport
+    five_element_basis: NonEmpty
+    relationship_pattern: NonEmpty
+    caution: NonEmpty
 
 
-class JobResultData(ApiModel):
+# -- Job result 모델 --
+
+
+class FaceAnalysisResult(ApiModel):
     result_id: int
+    summary: NonEmpty
+
+
+class SajuPillar(ApiModel):
+    stem: str
+    branch: str
+    ko: str
+
+
+class SajuPillars(ApiModel):
+    year: SajuPillar
+    month: SajuPillar
+    day: SajuPillar
+    hour: SajuPillar | None = None
+
+
+class DayMaster(ApiModel):
+    stem: str
+    element: str
+    ko: str
+
+
+class FiveElements(ApiModel):
+    wood: int = Field(..., ge=0)
+    fire: int = Field(..., ge=0)
+    earth: int = Field(..., ge=0)
+    metal: int = Field(..., ge=0)
+    water: int = Field(..., ge=0)
+
+
+class SajuReadingResult(ApiModel):
+    reading_id: int
+    birth_time_known: bool
+    pillars: SajuPillars
+    day_master: DayMaster
+    elements: FiveElements
     summary: NonEmpty
 
 
@@ -977,7 +1143,23 @@ class JobStatusResponse(ApiModel):
     resource_id: int
     status: JobStatus
     progress: int = Field(..., ge=0, le=100)
-    result: JobResultData | None = None
+    result: FaceAnalysisResult | SajuReadingResult | CommunicationStyle | None = None
     error: JobError | None = None
     updated_at: datetime | None = None
+
+
+# ---------------------------------------------------------------------------
+# 폐기 (취소선 처리됨 — 참조용으로만 보존)
+# ---------------------------------------------------------------------------
+
+
+# class TraitExtractionRequest(ApiModel):
+#     member_id: int = Field(..., ge=1)
+#     source_session_id: int = Field(..., ge=1)
+#
+#
+# class TraitExtractionResponse(ApiModel):
+#     persona_id: int
+#     source_session_id: int
+#     traits: list[TraitItem]
 ```

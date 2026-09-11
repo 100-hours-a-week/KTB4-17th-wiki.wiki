@@ -52,16 +52,16 @@ build_sessions ──┬── build_items
                  │
                persona ──┬── persona_trait
                          │
-              ┌──────────┼──────────┐
-   ai_simulation_session  │  ai_practice_session
-        │         │       │         │
-   ai_simulation  │       │   ai_practice_chat
-   _message       │       │
-        ai_simulation_report
+                         └── ai_practice_session ── ai_practice_chat
+
+ai_simulation_report (session_id는 Spring 세션 논리 ID)
 
 
 chat_delegation (독립)
-photo_verification (독립)
+
+[AI PostgreSQL 제외 · Spring 전용 참고]
+ai_simulation_session ── ai_simulation_message
+photo_verification
 ```
 
 ---
@@ -73,14 +73,14 @@ ERDCloud에서는 `CREATE TYPE`을 지원하지 않아 `VARCHAR`로 대체했습
 | 필드 용도 | 허용 값 | 사용 테이블 |
 |-----------|---------|------------|
 | 비동기 작업 상태 | `QUEUED`, `PROCESSING`, `COMPLETED`, `FAILED`, `CANCELED` | `ai_job.status` |
-| 작업 리소스 타입 | `FACE_ANALYSIS`, `SAJU_ANALYSIS` | `ai_job.resource_type` |
+| 작업 리소스 타입 | `FACE_ANALYSIS`, `SAJU_ANALYSIS`, `STYLE_EXTRACTION` | `ai_job.resource_type` |
 | 빌드 세션 상태 | `IN_PROGRESS`, `COMPLETED`, `FAILED` | `build_sessions.status` |
 | 시뮬레이션 세션 상태 | `READY`, `RUNNING`, `ENDED`, `CANCELED`, `FAILED` | `ai_simulation_session.status` |
 | 시뮬레이션 발화자 | `MY_PERSONA`, `TARGET_PERSONA` | `ai_simulation_message.speaker` |
 | 연습 대화 메시지 상태 | `GENERATING`, `COMPLETED`, `FAILED` | `ai_practice_chat.status` |
 | 분석 작업 상태 | `PENDING`, `PROCESSING`, `COMPLETED`, `FAILED` | `face_analysis.status`, `saju_analysis.status` |
 | 위임 상태 | `REQUESTED`, `IN_PROGRESS`, `COMPLETED`, `FAILED` | `chat_delegation.status` |
-| 성별 | `FEMALE`, `MALE` | `saju_analysis.sex` |
+| 성별 | `FEMALE`, `MALE` | `saju_analysis.gender` |
 
 ---
 
@@ -88,16 +88,16 @@ ERDCloud에서는 `CREATE TYPE`을 지원하지 않아 `VARCHAR`로 대체했습
 
 ### 3-1. ai_job
 
-> 관상/사주 등 비동기 작업의 상태를 관리하는 테이블. 작업 접수 시 `QUEUED`로 생성되며 모델 추론 완료 후 `COMPLETED`로 전환된다.
+> 관상·사주·말투 추출 비동기 작업의 상태를 관리하는 테이블. 작업 접수 시 `QUEUED`로 생성되며 모델 추론 완료 후 `COMPLETED`로 전환된다.
 
 | 컬럼 | 타입 | 제약 | 설명 |
 |------|------|------|------|
 | `job_id` | VARCHAR(100) | PK | 비동기 작업 ID (예: `job_face_4001`) |
-| `resource_type` | VARCHAR(20) | NOT NULL | 작업 대상 리소스 종류 (`FACE_ANALYSIS` / `SAJU_ANALYSIS`) |
+| `resource_type` | VARCHAR(20) | NOT NULL | 작업 대상 리소스 종류 (`FACE_ANALYSIS` / `SAJU_ANALYSIS` / `STYLE_EXTRACTION`) |
 | `resource_id` | BIGINT | NOT NULL | 백엔드가 생성한 리소스 ID |
 | `status` | VARCHAR(20) | NOT NULL, DEFAULT `QUEUED` | 작업 상태 |
 | `progress` | SMALLINT | NOT NULL, DEFAULT 0 | 진행률 (0~100) |
-| `result` | JSON | | 완료 시 결과 데이터 (`FaceAnalysisResultData` 또는 `SajuReadingResultData`) |
+| `result` | JSON | | 완료 시 결과 데이터 (`FaceAnalysisResult`, `SajuReadingResult`, `CommunicationStyle` 전용 모델) |
 | `error_code` | VARCHAR(100) | | 실패 시 에러 코드 |
 | `error_message` | TEXT | | 실패 시 에러 메시지 |
 | `created_at` | TIMESTAMP | NOT NULL | 작업 생성 시각 |
@@ -109,19 +109,19 @@ ERDCloud에서는 `CREATE TYPE`을 지원하지 않아 `VARCHAR`로 대체했습
 
 ### 3-2. build_sessions
 
-> 페르소나 온보딩 문답 세션. 사용자가 5단계 질문에 답변하는 과정을 추적한다.
+> 페르소나 온보딩 문답 세션. 사용자가 10단계 질문에 답변하는 과정을 추적한다.
 
 | 컬럼 | 타입 | 제약 | 설명 |
 |------|------|------|------|
 | `id` | UUID | PK | 빌드 세션 ID |
 | `member_id` | BIGINT | NOT NULL | 회원 ID (백엔드 Member 참조) |
 | `status` | VARCHAR(20) | NOT NULL, DEFAULT `IN_PROGRESS` | 세션 상태 |
-| `current_step` | INT | NOT NULL, DEFAULT 0 | 현재 진행 중인 질문 단계 (0~5) |
+| `current_step` | INT | NOT NULL, DEFAULT 1 | 현재 진행 중인 질문 단계 (1~10) |
 | `created_at` | TIMESTAMP | NOT NULL | 세션 생성 시각 |
 | `updated_at` | TIMESTAMP | NOT NULL | 마지막 수정 시각 |
 | `completed_at` | TIMESTAMP | | 세션 완료 시각 |
 
-**연관 API**: `POST /ai/api/v1/personas/{buildId}/build-answers`, `POST /ai/api/v1/personas/{buildId}/build-summary`
+**연관 API**: `POST /ai/api/v1/personas/{buildId}/build`
 
 ---
 
@@ -153,19 +153,19 @@ ERDCloud에서는 `CREATE TYPE`을 지원하지 않아 `VARCHAR`로 대체했습
 | `member_id` | BIGINT | NOT NULL | 회원 ID |
 | `build_session_id` | UUID | NOT NULL, FK → `build_sessions.id` | 생성 근거가 된 빌드 세션 |
 | `system_prompt` | TEXT | NOT NULL | LLM용 시스템 프롬프트 |
-| `personality_summary` | JSON | | 성향 요약 (키 미확정) |
+| `personality_summary` | JSON | | 4축 성향 요약 (`relationshipPace`, `conflictStyle`, `leisureStyle`, `contactFrequency`) |
 | `created_at` | TIMESTAMP | NOT NULL | 생성 시각 |
 | `updated_at` | TIMESTAMP | NOT NULL | 마지막 수정 시각 |
 
 **관계**: `build_sessions` 1 : 1 `persona`
 
-**연관 API**: `POST /ai/api/v1/personas/{buildId}/build-summary`, `POST /ai/api/v1/personas/{personaId}/style-extractions`
+**연관 API**: `POST /ai/api/v1/personas/{buildId}/build`, `POST /ai/api/v1/personas/{personaId}/style-extractions`
 
 ---
 
 ### 3-5. persona_trait
 
-> 페르소나에 누적되는 성향 특성. 문답 요약과 연습 대화 특성 추출에서 생성된다.
+> 페르소나에 누적되는 성향 특성. 문답 요약(build)에서 생성된다. ~~trait-extractions 폐기로 연습 대화 경유 생성 경로 제거됨.~~
 
 | 컬럼 | 타입 | 제약 | 설명 |
 |------|------|------|------|
@@ -180,29 +180,28 @@ ERDCloud에서는 `CREATE TYPE`을 지원하지 않아 `VARCHAR`로 대체했습
 **관계**: `persona` 1 : N `persona_trait`
 **유니크 제약**: `(persona_id, category, label)` 조합은 중복 불가
 
-**연관 API**: `POST /ai/api/v1/personas/{buildId}/build-summary`, `POST /ai/api/v1/personas/{personaId}/trait-extractions`
+**연관 API**: `POST /ai/api/v1/personas/{buildId}/build`
 
 ---
 
 ### 3-6. ai_simulation_session
 
-> 두 페르소나 간의 가상 소개팅 세션. SSE 스트리밍으로 대화가 진행된다.
+> ~~두 페르소나 간의 가상 소개팅 세션. SSE 스트리밍으로 대화가 진행된다.~~ API 정본에서 AI 서버 저장이 취소됨. 아래 컬럼은 Spring 스키마 참고용이며 **AI PostgreSQL 마이그레이션 대상이 아니다.**
 
 | 컬럼 | 타입 | 제약 | 설명 |
 |------|------|------|------|
 | `id` | BIGINT | PK | 백엔드 선발급 ID |
 | `member_id` | BIGINT | NOT NULL | 요청 회원 ID |
 | `status` | VARCHAR(20) | NOT NULL, DEFAULT `READY` | 세션 상태 |
-| `max_rounds` | SMALLINT | NOT NULL, DEFAULT 10 | 최대 라운드 수 (1~10) |
-| `my_persona_id` | BIGINT | NOT NULL, FK → `persona.id` | 내 페르소나 |
-| `target_persona_id` | BIGINT | NOT NULL, FK → `persona.id` | 상대 페르소나 |
+| `max_rounds` | SMALLINT | NOT NULL, DEFAULT 8 | 현재 서버 정책으로 고정된 라운드 수 (8) |
+| `target_id` | BIGINT | NOT NULL | 상대 회원 ID |
 | `message_count` | INT | NOT NULL, DEFAULT 0 | 완성된 메시지 수 |
 | `started_at` | TIMESTAMP | | 대화 시작 시각 |
 | `finished_at` | TIMESTAMP | | 대화 종료 시각 |
 | `created_at` | TIMESTAMP | NOT NULL | 생성 시각 |
 | `updated_at` | TIMESTAMP | NOT NULL | 마지막 수정 시각 |
 
-**관계**: `persona` 1 : N `ai_simulation_session` (my/target 각각)
+**개념 관계(Spring)**: `persona` 1 : N `ai_simulation_session` (my/target 각각)
 
 **연관 API**: `POST /ai/api/v1/simulation-sessions/{sessionId}/runs`
 
@@ -210,7 +209,7 @@ ERDCloud에서는 `CREATE TYPE`을 지원하지 않아 `VARCHAR`로 대체했습
 
 ### 3-7. ai_simulation_message
 
-> 가상 소개팅에서 완성된 개별 발화. LLM 토큰 스트림은 내부 버퍼링 후 발화 단위로 저장한다.
+> ~~가상 소개팅에서 완성된 개별 발화. LLM 토큰 스트림은 내부 버퍼링 후 발화 단위로 저장한다.~~ API 정본에서 AI 서버 저장이 취소됨. 아래 컬럼은 Spring 스키마 참고용이며 **AI PostgreSQL 마이그레이션 대상이 아니다.**
 
 | 컬럼 | 타입 | 제약 | 설명 |
 |------|------|------|------|
@@ -221,7 +220,7 @@ ERDCloud에서는 `CREATE TYPE`을 지원하지 않아 `VARCHAR`로 대체했습
 | `content` | TEXT | NOT NULL | 발화 내용 |
 | `created_at` | TIMESTAMP | NOT NULL | 생성 시각 |
 
-**관계**: `ai_simulation_session` 1 : N `ai_simulation_message`
+**개념 관계(Spring)**: `ai_simulation_session` 1 : N `ai_simulation_message`
 **유니크 제약**: `(session_id, sequence_no)` 조합은 중복 불가
 
 ---
@@ -233,8 +232,8 @@ ERDCloud에서는 `CREATE TYPE`을 지원하지 않아 `VARCHAR`로 대체했습
 | 컬럼 | 타입 | 제약 | 설명 |
 |------|------|------|------|
 | `id` | BIGINT | PK | 백엔드 선발급 ID |
-| `session_id` | BIGINT | NOT NULL, FK → `ai_simulation_session.id` | 분석 대상 세션 |
-| `overall_score` | DECIMAL(5,2) | | 종합 점수 (0~100) |
+| `session_id` | BIGINT | NOT NULL | Spring이 관리하는 분석 대상 세션의 논리 ID (AI DB FK 없음) |
+| `overall_score` | INT | | 종합 점수 (정수 0~100) |
 | `summary` | TEXT | | 요약문 |
 | `conversation_flow_grade` | CHAR(1) | | 대화 흐름 등급 (A~F) |
 | `question_exchange_grade` | CHAR(1) | | 질문 교환 등급 |
@@ -244,7 +243,7 @@ ERDCloud에서는 `CREATE TYPE`을 지원하지 않아 `VARCHAR`로 대체했습
 | `created_at` | TIMESTAMP | NOT NULL | 생성 시각 |
 | `completed_at` | TIMESTAMP | | 분석 완료 시각 |
 
-**관계**: `ai_simulation_session` 1 : 1 `ai_simulation_report`
+**논리 관계**: Spring의 `simulation_session` 1 : 1 `ai_simulation_report` (`session_id`로 연결, DB FK 없음)
 
 **연관 API**: `POST /ai/api/v1/simulation-sessions/{sessionId}/reports`
 
@@ -258,7 +257,7 @@ ERDCloud에서는 `CREATE TYPE`을 지원하지 않아 `VARCHAR`로 대체했습
 |------|------|------|------|
 | `id` | BIGINT | PK | 백엔드 선발급 ID |
 | `member_id` | BIGINT | NOT NULL | 회원 ID |
-| `target_persona_id` | BIGINT | NOT NULL, FK → `persona.id` | 대화 상대 페르소나 |
+| `target_id` | BIGINT | NOT NULL | 대화 상대 회원 ID |
 | `status` | VARCHAR(20) | NOT NULL, DEFAULT `ACTIVE` | 세션 상태 |
 | `created_at` | TIMESTAMP | NOT NULL | 생성 시각 |
 | `updated_at` | TIMESTAMP | NOT NULL | 마지막 수정 시각 |
@@ -298,9 +297,9 @@ ERDCloud에서는 `CREATE TYPE`을 지원하지 않아 `VARCHAR`로 대체했습
 | `chat_room_id` | BIGINT | | 채팅방 ID (FK 추가 검토 필요) |
 | `requester_member_id` | BIGINT | NOT NULL | 위임 요청 회원 ID |
 | `status` | VARCHAR(20) | NOT NULL, DEFAULT `REQUESTED` | 위임 상태 |
-| `selected_draft` | TEXT | | 사용자가 선택한 초안 |
+| `end_type` | VARCHAR(10) | NOT NULL | 종료 유형 (`GENTLE` / `DIRECT` / `CASUAL`) |
+| `ending_messages` | TEXT[] | | 초안 3건 또는 선택된 초안 목록 |
 | `final_message` | TEXT | | AI가 보정한 최종 메시지 |
-| `recommend_chat_end` | BOOLEAN | | 채팅 종료 권고 여부 |
 | `end_reason` | VARCHAR(30) | | 종료 사유 (예: `AI_DELEGATION_COMPLETED`) |
 | `created_at` | TIMESTAMP | NOT NULL | 생성 시각 |
 | `updated_at` | TIMESTAMP | NOT NULL | 마지막 수정 시각 |
@@ -360,7 +359,7 @@ ERDCloud에서는 `CREATE TYPE`을 지원하지 않아 `VARCHAR`로 대체했습
 | `id` | BIGINT | PK | 백엔드 선발급 ID |
 | `member_result_id` | BIGINT | NOT NULL, FK → `face_analysis_result.id` | 요청자 관상 분석 결과 |
 | `target_result_id` | BIGINT | NOT NULL, FK → `face_analysis_result.id` | 상대방 관상 분석 결과 |
-| `score` | DECIMAL(5,2) | NOT NULL | 궁합 점수 (0~100) |
+| `score` | INT | NOT NULL | 궁합 점수 (정수 0~100) |
 | `detail_report` | JSON | | 3문단 리포트 포함 (키 미확정) |
 | `created_at` | TIMESTAMP | NOT NULL | 생성 시각 |
 
@@ -380,8 +379,11 @@ ERDCloud에서는 `CREATE TYPE`을 지원하지 않아 `VARCHAR`로 대체했습
 | `member_id` | BIGINT | NOT NULL | 회원 ID |
 | `birth_date` | DATE | NOT NULL | 생년월일 |
 | `birth_time` | VARCHAR(20) | | 출생 시각 (예: `14:30`) |
-| `sex` | VARCHAR(10) | NOT NULL | 성별 (`FEMALE` / `MALE`) |
+| `gender` | VARCHAR(10) | NOT NULL | 성별 (`FEMALE` / `MALE`) |
 | `status` | VARCHAR(20) | NOT NULL, DEFAULT `PENDING` | 분석 상태 |
+| `calendar_type` | VARCHAR(10) | NOT NULL, DEFAULT `SOLAR` | 양력/음력 (`SOLAR` / `LUNAR`) |
+| `is_leap_month` | BOOLEAN | NOT NULL, DEFAULT FALSE | 윤달 여부 (음력일 때만 유의미) |
+| `birth_place` | VARCHAR(100) | | 출생지 (시간대 보정용) |
 | `input_snapshot` | JSON | | 요청 시점 생년월일시/성별 스냅샷 |
 | `job_id` | VARCHAR(100) | FK → `ai_job.job_id` | 비동기 Job ID |
 | `created_at` | TIMESTAMP | NOT NULL | 생성 시각 |
@@ -418,7 +420,7 @@ ERDCloud에서는 `CREATE TYPE`을 지원하지 않아 `VARCHAR`로 대체했습
 | `id` | BIGINT | PK | 백엔드 선발급 ID |
 | `requester_result_id` | BIGINT | NOT NULL, FK → `saju_analysis_result.id` | 요청자 사주 분석 결과 |
 | `target_result_id` | BIGINT | NOT NULL, FK → `saju_analysis_result.id` | 상대방 사주 분석 결과 |
-| `score` | DECIMAL(5,2) | NOT NULL | 궁합 점수 (0~100) |
+| `score` | INT | NOT NULL | 궁합 점수 (정수 0~100) |
 | `detail_result` | JSON | | 3문단 리포트 포함 (키 미확정) |
 | `created_at` | TIMESTAMP | NOT NULL | 생성 시각 |
 
@@ -430,7 +432,7 @@ ERDCloud에서는 `CREATE TYPE`을 지원하지 않아 `VARCHAR`로 대체했습
 
 ### 3-18. photo_verification
 
-> 프로필 사진 정면 판정 결과. AI Vision으로 관상 분석에 적합한 정면 사진인지 판별한다.
+> ~~프로필 사진 정면 판정 결과. AI Vision으로 관상 분석에 적합한 정면 사진인지 판별한다.~~ API 정본에서 AI 서버 저장이 취소됨. 아래 컬럼은 Spring 스키마 참고용이며 **AI PostgreSQL 마이그레이션 대상이 아니다.**
 
 | 컬럼 | 타입 | 제약 | 설명 |
 |------|------|------|------|
@@ -450,13 +452,12 @@ ERDCloud에서는 `CREATE TYPE`을 지원하지 않아 `VARCHAR`로 대체했습
 
 | API 엔드포인트 | 입력 테이블 | 결과 저장 테이블 |
 |---------------|-----------|----------------|
-| `POST /personas/{buildId}/build-answers` | `build_sessions` | `build_sessions`, `build_items` |
-| `POST /personas/{buildId}/build-summary` | `build_sessions`, `build_items` | `persona`, `persona_trait` |
-| `POST /personas/{personaId}/trait-extractions` | `ai_practice_session`, `ai_practice_chat` | `persona_trait` |
-| `POST /personas/{personaId}/style-extractions` | `build_sessions` | `persona` |
-| `POST /profile-images/{id}/verifications` | - | `photo_verification` |
-| `POST /simulation-sessions/{id}/runs` | `ai_simulation_session`, `persona` | `ai_simulation_message`, `ai_simulation_session` |
-| `POST /simulation-sessions/{id}/reports` | `ai_simulation_message` | `ai_simulation_report` |
+| `POST /personas/{buildId}/build` | `build_sessions`, `build_items` | `build_sessions`, `build_items`, `persona`, `persona_trait` |
+| ~~`POST /personas/{personaId}/trait-extractions`~~ | ~~`ai_practice_session`, `ai_practice_chat`~~ | ~~`persona_trait`~~ *(폐기됨)* |
+| `POST /personas/{personaId}/style-extractions` | `persona` | `persona`, `ai_job` |
+| `POST /profile-images/{id}/verifications` | - | - *(AI DB 미저장, Spring 전용)* |
+| `POST /simulation-sessions/{id}/runs` | `persona` | - *(SSE 발화는 Spring 저장)* |
+| `POST /simulation-sessions/{id}/reports` | 요청 본문 `message` | `ai_simulation_report` |
 | `POST /practice-sessions/{id}/messages` | `ai_practice_session`, `persona` | `ai_practice_chat` |
 | `POST /chat-rooms/{id}/exit-delegations/{id}/drafts` | `chat_delegation` | `chat_delegation` |
 | `POST /chat-rooms/{id}/exit-delegations/{id}/messages` | `chat_delegation` | `chat_delegation` |
