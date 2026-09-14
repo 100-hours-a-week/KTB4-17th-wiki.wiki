@@ -116,8 +116,6 @@ Redis Streams (2GB · VPC 내부) | Job 큐 3종 + 응답·검색 캐시. AOF ev
 max_containers | 최대 한도 상한선 정해둠 | step2 · step7 | 이상 트래픽이 GPU 청구서로 직결
 
 
-<!-- notionvc: a7b99349-f95a-450d-b670-5227794f6e8a -->
-
 <hr>
 <h2>6. 결론</h2>
 <h3>6-1) 다섯 가지 근거</h3>
@@ -263,7 +261,7 @@ flowchart TB
 | **오토스케일 신호** | `ai-api`는 인플라이트+SSE 연결, `ai-worker`는 Streams lag, `model-serving`은 `num_requests_waiting`+KV 캐시 85%. **CPU·GPU 이용률은 신호가 아님** | step7 | SSE로 연결이 가득 찼는데 CPU가 낮아 축소되는 역설 |
 | **`max_containers`** | LLM 8 · VLM 3. 성능 장치가 아니라 **회계 장치** — 앞 단계가 전부 실패해도 비용이 유한 | step2 · step7 | 이상 트래픽이 GPU 청구서로 직결 |
 
-### 1-3) 요청 1건이 지나는 길 — 3패턴
+### 1-3) 패턴 중 하나로 요청 1건 처리 
 
 | 패턴 | 엔드포인트 | 경로 | 상태가 남는 곳 | SLA |
 | --- | --- | --- | --- | --- |
