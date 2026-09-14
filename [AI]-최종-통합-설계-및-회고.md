@@ -14,7 +14,7 @@
 <h3>1-1) 통합 다이어그램</h3>
 <p>단계 1~7의 결정을 한 그림에 겹쳤습니다. 괄호 안 번호는 그 요소를 확정한 단계입니다.</p>
 
-```
+```mermaid
 flowchart TB
     APP[&quot;모바일 앱&lt;br/&gt;화면 · 진행률 · 복구&quot;]
     BE[&quot;백엔드 서버 (Spring)&lt;br/&gt;인증 · 쿼터 · ID 선발급 · Job 폴링&lt;br/&gt;궁합 채점 5×5 표 (step4)&quot;]
