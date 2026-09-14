@@ -71,7 +71,7 @@ flowchart TB
     API1 -.-> LS
 ```
 
-### 1-2) 트래픽 분산 — 14개를 3개 경로로 흘린다
+### 1-2) 트래픽 분산
 
 | 패턴 | 엔드포인트 | 경로 | 분산 방식 | 주의점 |
 | --- | --- | --- | --- | --- |
@@ -164,7 +164,7 @@ flowchart LR
 | 트레이스 | LangSmith | 프롬프트·토큰·단계별 소요 | step2에서 사용 중 |
 | 부하 테스트 | k6 (HTTP) + Locust (SSE·Job) | 4-3절 | Locust는 SSE 유지·폴링 시나리오 기술에 유리 |
 
-### 2-3) 데이터 계층 배치 — Redis·PostgreSQL은 어디서 도는가
+### 2-3) 데이터 계층 배치
 
 ```mermaid
 flowchart LR
