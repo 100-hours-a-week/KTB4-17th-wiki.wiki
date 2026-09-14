@@ -111,12 +111,12 @@ PostgreSQL (AI 전용, 18 테이블) | Job · 페르소나 · 대화 이력 · �
 Redis Streams (2GB · VPC 내부) | Job 큐 3종 + 응답·검색 캐시. AOF everysec · volatile-lru(큐 키 TTL 금지) · 기동 시 ai_job으로 큐 재구성 | step3 · step7 | allkeys-lru면 메모리 압박 시 큐 키가 밀려 Job 증발
 6단 통제 shared/ | PII 마스킹 → 캐시 → 예산 → 동시성 → 타임아웃·재시도 → 서킷. 순서에 의도(마스킹이 캐시보다 먼저, 예산이 호출보다 먼저) | step6 | 캐시에 PII가 남고, 예산 초과분이 청구된 뒤 발견
 폴백 5단계 | 재시도 → 상용 API(텍스트만) → 경량 모델 → 사전 생성본 → 명시적 실패 + 쿼터 복원. 비전은 2단을 건너뜀 | step6 | 자체 서빙 장애가 곧 대화 기능 전면 정지
-보안 등급표 provider_registry | 실명·연락처·카카오 원문·얼굴 사진·계측값은 상용 API 전송 금지를 코드로 강제 | step6 | 새 프로바이더 추가 시 등급 누락
-지식 카드 (조건부) | 관상 20 · 사주 30 태그의 전거 카드. v1은 태그 정확 매칭 1테이블 수준, pgvector·임베딩·retrieval_log 미도입 | step5 → 09-14 축소 | 호출마다 해석 골자가 흔들림 (도입 시) / 벡터 인프라 과잉 (미축소 시)
-관측 계층 | Prometheus(전체가 느린가) + LangSmith(이 1건이 왜 느린가)를 X-Request-Id → runId로 연결. 대시보드 4종 · 알림 11종 · 로그 PII 0 | step2 · step7 | step2 베이스라인 [-]를 채울 수단이 없음
-오토스케일 신호 | ai-api는 인플라이트+SSE 연결, ai-worker는 Streams lag, model-serving은 num_requests_waiting+KV 캐시 85%. CPU·GPU 이용률은 신호가 아님 | step7 | SSE로 연결이 가득 찼는데 CPU가 낮아 축소되는 역설
-max_containers | LLM 8 · VLM 3. 성능 장치가 아니라 회계 장치 — 앞 단계가 전부 실패해도 비용이 유한 | step2 · step7 | 이상 트래픽이 GPU 청구서로 직결
+관측 계층 | Prometheus(전체가 느린가) + Langfuse(이 1건이 왜 느린가)를 X-Request-Id → runId로 연결. 대시보드 4종 · 알림 11종 · 로그 PII 0 | step2 · step7 | step2 베이스라인 [-]를 채울 수단이 없음
+오토스케일 신호 | ai-api는 인플라이트+SSE 연결, ai-worker는 Streams lag, model-serving은 num_requests_waiting+KV 캐시 85% | step7 | SSE로 연결이 가득 찼는데 CPU가 낮아 축소되는 역설
+max_containers | 최대 한도 상한선 정해둠 | step2 · step7 | 이상 트래픽이 GPU 청구서로 직결
 
+
+<!-- notionvc: a7b99349-f95a-450d-b670-5227794f6e8a -->
 
 <hr>
 <h2>6. 결론</h2>
