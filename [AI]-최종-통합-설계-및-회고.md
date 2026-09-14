@@ -13,7 +13,9 @@
 <h2>1. 최종 통합 서비스 아키텍처</h2>
 <h3>1-1) 통합 다이어그램</h3>
 <p>단계 1~7의 결정을 한 그림에 겹쳤습니다. 괄호 안 번호는 그 요소를 확정한 단계입니다.</p>
-<pre><code class="language-mermaid">flowchart TB
+<pre>
+```
+flowchart TB
     APP[&quot;모바일 앱&lt;br/&gt;화면 · 진행률 · 복구&quot;]
     BE[&quot;백엔드 서버 (Spring)&lt;br/&gt;인증 · 쿼터 · ID 선발급 · Job 폴링&lt;br/&gt;궁합 채점 5×5 표 (step4)&quot;]
     MYSQL[(&quot;백엔드 MySQL&lt;br/&gt;회원 · 투영&quot;)]
@@ -91,7 +93,7 @@
     class LLM,VLM gpu
     class D1,D2,D3,D4 rule
     class PG,RD,KC,OS,MYSQL data
-</code></pre>
+```</pre>
 <h3>1-2) 요소별 설명</h3>
 
 요소 | 역할 | 확정 단계 | 이 요소가 없으면 생기는 문제
