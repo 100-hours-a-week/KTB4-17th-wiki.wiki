@@ -7,7 +7,7 @@
 <li><a href="https://app.notion.com/p/8-3d5ef6776b7480a4be24d725516652ae?pvs=21">현재 시스템의 성능·품질 평가</a></li>
 <li><a href="https://app.notion.com/p/8-3d5ef6776b7480a4be24d725516652ae?pvs=21">프로젝트 회고와 평가</a></li>
 <li><a href="https://app.notion.com/p/8-3d5ef6776b7480a4be24d725516652ae?pvs=21">향후 개선 제안과 계획</a></li>
-<li><a href="https://app.notion.com/p/8-3d5ef6776b7480a4be24d725516652ae?pvs=21">결론 — 이 아키텍처가 타당한 이유</a></li>
+<li><a href="https://app.notion.com/p/8-3d5ef6776b7480a4be24d725516652ae?pvs=21">결론</a></li>
 </ol>
 <hr>
 <h2>1. 최종 통합 서비스 아키텍처</h2>
