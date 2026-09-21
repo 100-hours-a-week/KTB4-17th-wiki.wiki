@@ -2,8 +2,6 @@
 
 ## 동작 방식
 
-<img width="500" alt="RDS Blue-Green 확장 구조" src="https://github.com/user-attachments/assets/d47beadc-b5a5-4ec0-8c4a-928c69730c94" />
-
 1. 기존(Blue) 인스턴스를 복제해 더 큰 사양의 Green 환경을 생성한다.
 2. Green이 Blue를 복제하며 동기화되는 동안 Blue는 정상 서비스한다.
 3. 검증 후 전환 시 Blue의 쓰기를 잠깐 멈추고 Green이 최신 상태를 따라잡으면, Green이 Blue의 엔드포인트를 넘겨받는다. 애플리케이션은 엔드포인트를 바꾸지 않아도 된다.
