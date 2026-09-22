@@ -158,8 +158,7 @@ Scale-In은 Target Tracking의 기본 동작을 사용한다.
 </p>
 
 <p>
-WebSocket은 Task가 제거될 경우 기존 Connection이 다른 Task로 자동 이전되지 않고
-클라이언트의 재연결이 필요하기 때문에 Scale-In은 Scale-Out보다 보수적으로 수행한다.
+WebSocket은 Task가 제거될 경우 기존 Connection이 다른 Task로 자동 이전되지 않고 클라이언트의 재연결이 필요하므로, 연결 종료로 인한 사용자 영향을 줄이기 위해 Scale-In을 Scale-Out보다 보수적으로 수행한다.
 </p>
 
 <p>
