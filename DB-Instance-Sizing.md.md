@@ -35,7 +35,7 @@ Reader 읽기 (비피크) | 171 × 0.0000895 ÷ 0.70 | 0.022
 
 ÷0.70은 피크에서도 약 30% 여유를 남기기 위한 목표 사용률이다. (참고: [[AWS RDS 권장 CPU 사용률 가이드](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_BestPractices.html)](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_BestPractices.html))
 
-SQL당 CPU 시간은 각 범주에서 **가장 비싼 SQL**을 대표값으로 잡아 보수적으로 산정했다. 실측상 읽기는 채팅 이력 조회(89.5 µs), 쓰기는 채팅 쓰기(110.2 µs)가 가장 높다.
+SQL당 CPU 시간은 각 범주에서 가장 큰 SQL을 대표값으로 잡아 보수적으로 산정했다. 실측상 읽기는 채팅 이력 조회(89.5), 쓰기는 채팅 쓰기(110.2)가 가장 높다.
 
 | 구분 | 계산 | 필요 vCPU |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ SQL당 CPU 시간은 각 범주에서 **가장 비싼 SQL**을 대표값으로 �
 | Reader 읽기 (피크) | 1,545 × 0.0000895 ÷ 0.70 | 0.198 |
 | Reader 읽기 (비피크) | 171 × 0.0000895 ÷ 0.70 | 0.022 |
 
-가장 비싼 SQL 기준으로도 피크 CPU는 Writer·Reader 합산 약 **0.31 vCPU**로, 단일 인스턴스(2 vCPU) 대비 여유가 크다.
+가장 비싼 SQL 기준으로도 피크 CPU는 Writer·Reader 합산  0.31 vCPU로 단일 인스턴스(2 vCPU) 대비 여유가 크다.
 
 ## RAM
 
@@ -62,7 +62,7 @@ SQL당 CPU 시간은 각 범주에서 **가장 비싼 SQL**을 대표값으로 �
 
 ## 최종 선택
 
-단일 인스턴스로 통합하면 Writer 기준 RAM(10.7 GiB)이 지배적이므로, 이 값을 수용하는 16 GiB 메모리 최적화 인스턴스 `db.r6g.large`(2 vCPU / 16 GiB)를 선택했다.
+단일 인스턴스로 통합하면 Writer 기준 RAM(10.7 GiB)이 계산되기 떄문에  16 GiB 메모리 최적화 인스턴스 db.r6g.large(2 vCPU / 16 GiB)를 선택했다.
 
 ## 참고 자료
 
