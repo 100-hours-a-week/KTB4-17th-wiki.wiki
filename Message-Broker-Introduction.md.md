@@ -4,8 +4,6 @@
 
 메시지 저장을 확정한 서버가 방 ID,메시지,ID,수신자 ID에 이벤트를 발행하고 두 채팅 서버가 이를 구독한다. 각 서버는 자신의 로컬 WebSocket 연결에 수신자가 있는지 확인해 전달한다. 메시지 본문과 조회 이력의 원본은 RDS에 둔다.
 
-메세지 브로커가 RDSㅡㄹ 조회하는 이유 추가 
-
 ```mermaid
 sequenceDiagram
     autonumber
@@ -50,5 +48,5 @@ sequenceDiagram
 - 사용자가 채팅방을 다시 연 직후
 
 각 조회는 사용자의 마지막 수신 메시지 ID 또는 방별 마지막 메시지 순번 이후를 기준으로 수행한다. 이미 전달된 메시지는 메시지 ID로 중복 제거한다.
-
-WebSocket과 Valkey 구독이 모두 계속 연결된 상태에서 발생한 누락까지 일정 시간 안에 복구해야 한다면 별도의 주기적 동기화를 추가해야 한다. 동기화 주기는 RDS 조회 부하를 측정한 뒤 정한다. [Valkey Pub/Sub 전달 특성](https://valkey.io/topics/pubsub/)
+메세지 브로커에 채팅의 본문을 담지 않는 이유는 채팅 메세지는 유실되면 안되는데 pub/sub은 구독이 없어지면 데이터가 버려지기 때문에 데이터 유실이 발생할 수 있어서 RDS에 저장합니다. 
+ [Valkey Pub/Sub 전달 특성](https://valkey.io/topics/pubsub/)
