@@ -26,9 +26,9 @@ Base path: `/ai/api/v1`. 프론트는 호출하지 않는다.
 | POST        | `/personas/{buildId}/build`                                     | 10개 기본 문답을 생성하고 4축 성향·특성으로 요약  | 동기 200     | 온보딩 문답 + 특성 요약 |
 | POST        | `/personas/{personaId}/style-extractions`                       | 카카오톡 대화에서 말투 프로필을 추출           | 비동기 202    | 카카오톡 말투        |
 | POST        | `/profile-images/{profileImageId}/verifications`                | 프로필 사진의 정면 여부를 판정              | 동기 200     | 대표 사진 정면       |
-| POST        | `/simulation-sessions/{sessionId}/runs`                         | 두 페르소나 가상 소개팅을 발화 단위 SSE로 스트리밍 | SSE        | 시뮬레이션          |
-| POST        | `/simulation-sessions/{sessionId}/reports`                      | 가상 소개팅을 분석해 궁합 리포트 생성          | 동기 200     | 시뮬 리포트         |
-| POST        | `/practice-sessions/{sessionId}/messages`                       | 상대 페르소나가 연습 메시지에 응답            | 동기 200     | 연습 대화          |
+| POST        | `/simulation/{sessionId}/runs`                         | 두 페르소나 가상 소개팅을 발화 단위 SSE로 스트리밍 | SSE        | 시뮬레이션          |
+| POST        | `/simulation/{sessionId}/reports`                      | 가상 소개팅을 분석해 궁합 리포트 생성          | 동기 200     | 시뮬 리포트         |
+| POST        | `/practice/{sessionId}/messages`                       | 상대 페르소나가 연습 메시지에 응답            | 동기 200     | 연습 대화          |
 | POST        | `/chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts`   | 관계 마무리 메시지 초안 3개 생성            | 동기 200     | 대화 정리 초안       |
 | POST        | `/chat-rooms/{roomId}/exit-delegations/{delegationId}/messages` | 선택한 초안을 발신문 1건으로 보정            | 동기 200     | 대화 정리 발신       |
 | POST        | `/face-analyses`                                                | 관상 분석 접수                       | 비동기 202    | 관상, 구현 V2      |
@@ -81,21 +81,21 @@ Spring은 추론에 필요한 최소 필드만 보낸다. llm결과값은 Postgr
 - 출력: `profileImageId`, `isFrontal`, `confidence`, `reasonCode`, `reason`.
 - ~~저장: `photo_verification`. 원본 폐기는 Spring.~~
 
-**POST `/simulation-sessions/{sessionId}/runs`**
+**POST `/simulation/{sessionId}/runs`**
 
 - 기능: 두 페르소나 가상 소개팅을 발화 단위 SSE로 스트리밍
 - 입력: `memberId`, `targetId`.
 - 출력: SSE. 채팅 블럭 `message`. `status`.
 - ~~저장: `ai_simulation_session`, `ai_simulation_message`.~~
 
-**POST `/simulation-sessions/{sessionId}/reports`**
+**POST `/simulation/{sessionId}/reports`**
 
 - 기능: 가상 소개팅을 분석해 궁합 리포트 생성
 - 입력: `memberId`, `message`.
 - 출력: `reportId`, `status`(`SUCCESS`\|`FAILED`), `reason`(실패 시).
 - 저장: `member_id`,`reportId`,`ai_simulation_report`. 리포트 본문은 DB 저장, 응답에는 상태만 반환.
 
-**POST `/practice-sessions/{sessionId}/messages`**
+**POST `/practice/{sessionId}/messages`**
 
 - 기능: 상대 페르소나가 연습 메시지에 응답
 - 입력: `memberId`, `targetId`,`messageId`, `userMessage`(1~500자). 히스토리 없음.
@@ -296,7 +296,7 @@ Spring은 추론에 필요한 최소 필드만 보낸다. llm결과값은 Postgr
 
 ### 4.4 연습 대화
 
-요청 `POST /ai/api/v1/practice-sessions/{sessionId}/messages`
+요청 `POST /ai/api/v1/practice/{sessionId}/messages`
 
 ```json
 {
@@ -321,7 +321,7 @@ Spring은 추론에 필요한 최소 필드만 보낸다. llm결과값은 Postgr
 
 ### 4.5 시뮬 SSE
 
-요청 `POST /ai/api/v1/simulation-sessions/{sessionId}/runs`
+요청 `POST /ai/api/v1/simulation/{sessionId}/runs`
 
 ```json
 { "memberId": 1001, "targetId": 2001 }
@@ -340,7 +340,7 @@ data: {"sessionId":9001,"message":null,"status":"ENDED"}
 
 ### 4.6 시뮬 리포트
 
-요청 `POST /ai/api/v1/simulation-sessions/{sessionId}/reports`
+요청 `POST /ai/api/v1/simulation/{sessionId}/reports`
 
 ```json
 { "memberId": 1001, "message": "시뮬레이션 대화 내용 요약..." }
@@ -631,9 +631,9 @@ FastAPI 구현 계약이다. Pydantic v2, 파이썬 3.11+ (`StrEnum`). JSON은 c
 | `POST /personas/{buildId}/build` | `BuildRequest` | `BuildResponse` |
 | `POST /personas/{personaId}/style-extractions` | `StyleExtractionRequest` | `JobHandleResponse` (202) |
 | `POST /profile-images/{profileImageId}/verifications` | `PhotoVerificationRequest` | `PhotoVerificationResponse` |
-| `POST /simulation-sessions/{sessionId}/runs` | `SimulationRunRequest` | SSE `SimulationMessageEvent` / `SimulationCompletedEvent` |
-| `POST /simulation-sessions/{sessionId}/reports` | `SimulationReportRequest` | `SimulationReportResponse` |
-| `POST /practice-sessions/{sessionId}/messages` | `PracticeMessageRequest` | `PracticeMessageResponse` |
+| `POST /simulation/{sessionId}/runs` | `SimulationRunRequest` | SSE `SimulationMessageEvent` / `SimulationCompletedEvent` |
+| `POST /simulation/{sessionId}/reports` | `SimulationReportRequest` | `SimulationReportResponse` |
+| `POST /practice/{sessionId}/messages` | `PracticeMessageRequest` | `PracticeMessageResponse` |
 | `POST /chat-rooms/{roomId}/exit-delegations/{delegationId}/drafts` | `ExitDraftsRequest` | `ExitDraftsResponse` |
 | `POST /chat-rooms/{roomId}/exit-delegations/{delegationId}/messages` | `ExitMessageRequest` | `ExitMessageResponse` |
 | `POST /face-analyses` | `FaceAnalysisRequest` | `JobHandleResponse` (202) |
@@ -880,7 +880,7 @@ class PhotoVerificationResponse(ApiModel):
 
 
 # ---------------------------------------------------------------------------
-# 시뮬레이션  POST /simulation-sessions/{sessionId}/runs (SSE)
+# 시뮬레이션  POST /simulation/{sessionId}/runs (SSE)
 # ---------------------------------------------------------------------------
 
 
@@ -902,7 +902,7 @@ class SimulationCompletedEvent(ApiModel):
 
 
 # ---------------------------------------------------------------------------
-# 시뮬 리포트  POST /simulation-sessions/{sessionId}/reports
+# 시뮬 리포트  POST /simulation/{sessionId}/reports
 # ---------------------------------------------------------------------------
 
 
@@ -926,7 +926,7 @@ class SimulationReportResponse(ApiModel):
 
 
 # ---------------------------------------------------------------------------
-# 연습 대화  POST /practice-sessions/{sessionId}/messages
+# 연습 대화  POST /practice/{sessionId}/messages
 # ---------------------------------------------------------------------------
 
 
