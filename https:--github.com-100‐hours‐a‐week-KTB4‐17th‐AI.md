@@ -1,1 +1,1 @@
-https://github.com/100-hours-a-week/KTB4-17th-AI
+[text](https://github.com/100-hours-a-week/KTB4-17th-AI)
