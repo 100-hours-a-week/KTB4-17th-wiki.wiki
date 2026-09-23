@@ -30,7 +30,6 @@ Write DB 사양을 고정하고 Read DB를 상시 1대 + 피크 시 추가하는
 #### Replica 동작 방식
 
 <img width="500" alt="데이터베이스 복제 구조" src="https://github.com/user-attachments/assets/54ea2071-06ce-407a-9262-3051dc76a097" />
-<img width="500" height="300" alt="스크린샷 2026-09-16 오후 10 15 05 복사본 2" src="https://github.com/user-attachments/assets/4bb87e84-9224-4925-83f9-51e1d103320f" />
 
 1. 사용자가 Write 요청을 보낸다.
 2. Write DB가 데이터를 변경한다.
