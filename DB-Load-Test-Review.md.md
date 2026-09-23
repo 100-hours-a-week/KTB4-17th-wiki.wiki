@@ -1,175 +1,44 @@
 # MySQL 단일 DB 초기 CPU/RAM 사양 추정
 
 
--> DB는.. 디스크가 아니자나ㅠ
+<h1>MySQL DB 부하 테스트 결과 및 인스턴스 사양 검토</h1>
+<h2>1. 목적과 테스트 범위</h2>
+<p>처음에 고려했던 확장 방식은 쓰기 DB와 읽기 DB를 분리하고 읽기 DB를 확장하는 방식으로 진행하려고 했다. 그러기 위해서 테스트를 통해서 DB의 인스턴스를 산정하려던 도중 DB에 생각보다 큰 CPU와 RAM이 필요하지 않아 1대의 RDB를 가정하고 다시 부하테스트를 진행하려고 한다. (CPU 1대 미만으로 계산됨)</p>
+<p>프로필 조회, 좋아요, 매칭, 채팅 부하를 바탕으로 CPU와 RAM을 계산했다. . Backend 2대와 채팅 서버 2대가 같은 DB를 사용한다고 가정했다. AI 서버 2대는 별도 DB를 사용하기 때문에 DB산정에서 제외했다.</p>
+
+설정 | 값
+-- | --
+테스트 DB | 로컬 Docker MySQL Server
+DB 리소스 | 2 vCPU / 메모리 한도 4GiB
+InnoDB 버퍼 풀 설정 | 1GiB
+max_connections | 151 (레퍼런스 자료 출처에 포함)
+앱 연결 상한 | Backend 2대 + 채팅 2대, 태스크당 풀 최대 10개씩 (레퍼런스 자료 출처에 포함)
+채팅 태스크 설정 | 태스크당 2 vCPU, 소켓 처리 스레드 4개
+테스트 데이터 | 사용자 126,000명, 전체 DB 데이터 약 182MiB
+실제 실행 시간 | 시나리오별 워밍업 30초 + 측정 240초
 
 
-## 1. 결론
-
- Writer와 Reader를 분리하지 않은 **단일 MySQL DB 노드 1대**가 ECS Fargate WAS 6대에서 발생하는 읽기와 쓰기 요청을 함께 처리하는 상황을 가정했습니다. 
-
-| 구분 | 산정 결과 | 해석 |
-|---|---:|---|
-| 혼합 부하 | 읽기 1,265.9 QPS + 쓰기 2,236.7 QPS | 목표 합계 3502.8 QPS와 거의 동일 |
-| CPU 사용량 | 0.655 cores | 테스트 환경에서 측정된 DB 컨테이너 CPU |
-| CPU 산술 최소값 | 0.94 vCPU | 목표 CPU 사용률 70% 적용 |
-| CPU 초기 후보 | **1 vCPU** | 산술상 최소 후보이며 운영 확정 사양은 아님 |
-| RAM 전체 7일 캐시 | **16 GiB** | 7일치 데이터와 인덱스를 모두 캐시한다고 가정 |
-
-
-## 2. 테스트 범위와 주요 가정
-
-| 구분 | 항목 | 값 |
-|---|---|---:|
-| 구성 | DB 배치 | Writer/Reader 분리 없는 단일 DB 노드 1대 |
-| 구성 | 애플리케이션 | ECS Fargate WAS 6개 task |
-| 계산 | 피크 읽기 QPS | 1260.0 |
-| 계산 | 피크 쓰기 QPS | 2242.8 |
-| 가정 | 데이터 산정 기간 | 7일 |
-| 가정 | 피크 DB 연결 수 | 151개 |
-| 가정 | OS·변동 여유 비율 | 20% |
-| 가정 | Buffer Pool 상한 | 전체 RAM의 75% |
-| 기준 | 목표 CPU 사용률 | 70% |
-
-여기서 7일은 데이터 가정은 서비스 특성상 최근 7일간 생성·조회된 좋아요, 매칭, 채팅 데이터가 자주 조회될 것으로 예상한 데 따른 것이다. 데이팅 앱은 신규 사용자 중 7일차까지 남는 비율이 약 11%이고 이후 30일차 5%까지 완만하게 줄어 이탈이 첫 1주에 집중된다(Adjust, 2025). 따라서 7일이 지난 데이터는 이탈 사용자 비중이 커져 재조회 빈도가 낮을 것으로 보았다.
-https://www.adjust.com/blog/valentines-day-app-trends-2025/
-
-
-### 3.2 테이블 크기 산정
-
-| 테이블 | 표본 행 수 | 데이터+인덱스 | 행당 합계 |
-|---|---:|---:|---:|
-| `profiles` | 280,000 | 56.6 MiB | 212.0 B |
-| `likes` | 999,997 | 131.8 MiB | 138.2 B |
-| `matches` | 500,000 | 64.7 MiB | 135.7 B |
-| `chat_messages` | 1,000,000 | 196.8 MiB | 206.4 B |
-
-
-## 4. 단일 DB 혼합 CPU 부하
-
-읽기와 쓰기를 동일한 DB 노드에서 동시에 실행해 혼합 부하를 측정했다.
-
-| 항목 | 목표 | 실제 |
-|---|---:|---:|
-| 읽기 QPS | 1,260.0 | 1,265.9 |
-| 쓰기 QPS | 2,242.8 | 2,236.7 |
-| 합계 QPS | 3,502.8 | 3,502.6 |
-| 오류율 | 0% | 0.000% |
-| 평균 지연시간 | — | 6.93 ms |
-| 컨테이너 CPU | — | 0.655 cores |
-| 혼합 부하 DB 연결 | 151 | 151 |
-
-WAS task별 연결 수는 `[26, 25, 25, 25, 25, 25]`로 총 151개다.
-
-### 4.1 CPU 후보 계산
-
-```text
-필요 vCPU = 측정 CPU 사용량 ÷ 목표 CPU 사용률
-           = 0.655 ÷ 0.70
-           ≈ 0.94 vCPU
-```
-
-표본 데이터와 해당 캐시 상태에서 계산한 초기 후보는 **1 vCPU**다. 다만 1 vCPU에서 예상 사용률이 약 65.5%이므로 목표 상한 70%와의 차이가 작다. 평균 지연시간뿐 아니라 p95·p99 지연시간, 순간 피크, 백그라운드 작업 및 장애 상황을 검증하기 전에는 운영 확정 사양으로 간주하지 않는다. 특히 CPU 테스트는 운영 7일치 전체 데이터가 아니라 표본 데이터에서 수행했으므로, 7일 규모에서도 1 vCPU가 검증됐다는 의미가 아니다.
-
-## 5. 단일 DB 메모리 산정
-
-### 5.1 메모리 측정값
-
-| 항목 | 값 | 비고 |
-|---|---:|---|
-| 설정된 Buffer Pool | 1.00 GiB | 테스트 설정 |
-| 실측 Buffer Pool 사용량 | 536 MiB | 측정 시점 값 |
-| `max_connections` | 1,000 | 서버 설정 |
-| `Max_used_connections` | 152 | 관측된 최대값 |
-| 측정 연결 수 | 151 | 설계 피크와 동일 |
-| 연결·메모리 측정 시점 `Threads_running` | 2 | 혼합 부하 전체 구간의 동시 실행 수를 의미하지 않음 |
-| Non-Buffer-Pool 메모리 | 0.34 GiB | 측정 기반 채택값 |
-| 연결당 메모리 | 63 KiB | 해당 테스트 쿼리 기준 |
-| 151개 연결 메모리 | 약 0.01 GiB | `63 KiB × 151` |
-
-연결당 메모리는 쿼리 특성에 따라 증가할 수 있다. 정렬, 조인, 임시 테이블 또는 큰 결과 집합이 발생하는 쿼리에서는 본 측정값보다 커질 수 있다.
-
-`Max_used_connections=152`가 측정 연결 수 151보다 1개 큰 이유는 원시 로그에서 확인해야 한다. 계측 또는 관리 연결이 포함됐을 가능성이 있지만 본 보고서에서는 단정하지 않는다. 또한 Non-Buffer-Pool 0.34 GiB가 연결 메모리를 포함하는 값인지 확인해야 연결 메모리의 이중 계산 여부를 판단할 수 있다.
-
-### 5.2 최소 캐시 시나리오
-
-최소 시나리오는 `profiles`만 주요 캐시 대상으로 보고, `likes`, `matches`, `chat_messages`의 7일치 데이터·인덱스는 목표 Buffer Pool에서 제외한다.
-
-```text
-목표 Buffer Pool             0.06 GiB
-Non-Buffer-Pool 메모리       0.34 GiB
-151개 연결 메모리            0.01 GiB
-────────────────────────────────────
-소계                         0.41 GiB
-OS·변동 여유 20% 적용         0.41 ÷ 0.80
-계산상 필요 RAM              0.51 GiB
-```
-
-지정된 후보군의 최솟값을 적용한 RAM 후보는 **8 GiB**다. 계산값 0.51 GiB는 프로필 페이지만 주요 상주 대상으로 보는 산술적 하한이며, 혼합 부하에서 관측된 실제 메모리 요구량이나 운영 권장값이 아니다.
-
-이 값은 MySQL이 실행 중 생성·조회한 다른 페이지도 Buffer Pool에 적재한다는 점을 용량 목표에서 제외한 **하한 시나리오**다. 실제 운영에서 0.06 GiB만 캐시된다는 뜻은 아니다.
-
-### 5.3 전체 7일 캐시 참고 시나리오
-
-VUser 12,600명은 피크 QPS 산정에만 사용했다. RAM 산정은 전체 프로필과 제공된 운영 일일 발생량을 7일로 환산해 계산했다.
-
-| 테이블 | 운영량 기준 7일 행 수 | 예상 데이터+인덱스 |
-|---|---:|---:|
-| `profiles` | 280,000 | 0.06 GiB |
-| `likes` | 70,560,000 | 9.21 GiB |
-| `matches` | 764,400 | 0.10 GiB |
-| `chat_messages` | 7,644,000 | 1.48 GiB |
-| **합계** | — | **10.85 GiB** |
-
-매칭은 월간 3,276,000건을 7일 기준으로 환산했다.
-
-```text
-목표 Buffer Pool             10.85 GiB
-Non-Buffer-Pool 메모리        0.34 GiB
-151개 연결 메모리             0.01 GiB
-─────────────────────────────────────
-소계                         11.20 GiB
-OS·변동 여유 20% 적용          11.20 ÷ 0.80
-계산상 필요 RAM              14.00 GiB
-
-Buffer Pool 75% 조건          10.85 ÷ 0.75
-조건상 최소 RAM              약 14.47 GiB
-```
-
-표시된 값을 기준으로 Buffer Pool 조건은 약 14.47 GiB다. 두 조건 중 큰 값을 적용하면 현재 후보는 **16 GiB**다.
-
-이 시나리오는 최근 7일치 데이터와 인덱스가 모두 Hot하다고 보는 보수적인 상한에 가깝다. 실제 삭제, 중복 제거, TTL, 아카이브 및 접근 패턴에 따라 필요한 Buffer Pool은 달라진다.
-
-> **수치 재검증 필요:** 위 표의 10.85 GiB는 제공된 원본 추정값이다. 그러나 표시된 표본 행당 크기와 7일 행 수를 단순 곱하면 합계는 약 10.70 GiB다. 약 0.15 GiB의 차이가 있으므로 원시 바이트 측정값 또는 별도 보정률 적용 여부를 확인해야 한다. 어느 값을 사용해도 현재 후보는 16 GiB로 동일하다.
-
-## 6. 기존 테스트 대비 개선점
-
-- **단일 DB 기준 RAM 산정:** Writer와 Reader를 별도 노드로 중복 계산하지 않고, 하나의 InnoDB Buffer Pool 안에서 캐시 대상의 합집합을 계산했다.
-- **혼합 CPU 부하 측정:** 읽기와 쓰기를 같은 DB에서 동시에 실행해 단순 선형 합산으로는 확인하기 어려운 자원 경쟁을 일부 반영했다.
-- **기간과 캐시의 의미 분리:** 7일을 데이터 발생량 산정 기간으로 명시하고, 자동 캐시 보관기간으로 해석하지 않도록 했다.
-- **RAM 시나리오 분리:** 프로필 중심 최소 시나리오와 전체 7일 캐시 시나리오를 구분했다.
-
-## 7. 테스트 한계
-
-1. **가상 데이터와 SQL:** 실제 서비스의 스키마, 데이터 분포, 인덱스, 쿼리 계획 및 트랜잭션 패턴을 그대로 재현하지 않고 자주 사용하는 기능을 중심으로 예상했다.
-3. **Hot Set 미실측:** 최근 7일 데이터가 실제로 얼마나 자주 접근되는지 Buffer Pool 적중률과 페이지 축출량이 얼마인지는 측정하지 않았다.
-
-
-
-
-
-## *참고 자료*
-
-CPU 공식 :https://neo4j.com/developer/kb/capacity-planning-example/
-
-안정적인 목표 사용률 aws공식 : https://docs.aws.amazon.com/ko_kr/wellarchitected/latest/reliability-pillar/rel_adapt_to_changes_proactive_adapt_auto.html
-
-service demand 테스트 결과 : https://docs.aws.amazon.com/ko_kr/whitepapers/latest/optimizing-mysql-on-ec2-using-amazon-ebs/mysql-benchmark-observations-and-considerations.html
-
-memory공식 명시 :
-
-https://www.packtpub.com/en-us/learning/how-to-tutorials/getting-started-innodb
-
-mysql 기준 innodb_buffer_pool = 50~75%권장 : https://dev.mysql.com/doc/refman/8.0/en/memory-use.html
-
-max_conn=151 https://dev.mysql.com/worklog/task/?id=9704
+<p>메모리 여유를 보수적으로 확보하기 위해 <strong>사용률 50%를 자체 기준</strong>으로 설정했다. 로컬 테스트에서 측정한 최대 메모리 사용량 1.18GiB에 적용하면 필요 용량은 2.36GiB이므로 <strong>4GiB 인스턴스를  후보</strong>로 선정했습니다.</p>
+<h2>6. 현재 측정의 한계</h2>
+<ol>
+<li>
+<p><strong>로컬 환경에서 측정했다.</strong> 테스트 DB가 노트북의 Docker에서 실행되어 디스크 쓰기 지연과 CPU 성능이 운영 RDS와 다를 수 있다.</p>
+</li>
+<li>
+<p><strong>운영 테이블,인덱스,데이터 규모가 동일하지 못했다.</strong> Backend 기능의 SQL은 구현 전 가정이고 채팅 SQL도 실제  부하테스트에서 사용한 MongoDB 호출을 MySQL 스키마로 옮긴 가정이다. 테스트 데이터가 작아 버퍼 풀 적중률 100%로 나타났다. 실제 SQL의 실행 횟수와 운영 규모에서 발생할 읽기와 쓰기에 대한  부하는 측정이 추후에 필요하다.</p>
+</li>
+<li>
+<p><strong>사용자 행동에 따른 부하가 달라질 수 있다.</strong> 기능별 요청 비율과 채팅 전송,읽음에는 추정값이 포함돼 있다. 실제 사용자가 특정 시간에 더 자주 접속하거나 일부 기능에 요청이 집중되면 같은 사용자 수에서도 DB QPS와 쓰기 경합이 달라진다. 운영 로그나 실제 행동 자료로 요청 비율을 보정해야 한다.</p>
+</li>
+<li>
+<p>참고자료</p>
+</li>
+</ol>
+<p>CPU 공식 :<a href="https://neo4j.com/developer/kb/capacity-planning-example/">https://neo4j.com/developer/kb/capacity-planning-example/</a></p>
+<p>안정적인 목표 사용률 aws공식 : <a href="https://docs.aws.amazon.com/ko_kr/wellarchitected/latest/reliability-pillar/rel_adapt_to_changes_proactive_adapt_auto.html">https://docs.aws.amazon.com/ko_kr/wellarchitected/latest/reliability-pillar/rel_adapt_to_changes_proactive_adapt_auto.html</a></p>
+<p>service demand 테스트 결과 : <a href="https://docs.aws.amazon.com/ko_kr/whitepapers/latest/optimizing-mysql-on-ec2-using-amazon-ebs/mysql-benchmark-observations-and-considerations.html">https://docs.aws.amazon.com/ko_kr/whitepapers/latest/optimizing-mysql-on-ec2-using-amazon-ebs/mysql-benchmark-observations-and-considerations.html</a></p>
+<p>memory공식 명시 :</p>
+<p><a href="https://www.packtpub.com/en-us/learning/how-to-tutorials/getting-started-innodb">https://www.packtpub.com/en-us/learning/how-to-tutorials/getting-started-innodb</a></p>
+<p>mysql 기준 innodb_buffer_pool = 50~75%권장 : <a href="https://dev.mysql.com/doc/refman/8.0/en/memory-use.html">https://dev.mysql.com/doc/refman/8.0/en/memory-use.html</a></p>
+<p>테스트 커넥션풀=10 근거자료: <a href="https://github.com/brettwooldridge/HikariCP">https://github.com/brettwooldridge/HikariCP</a></p>
+<!-- notionvc: 0337e753-0563-4c93-aac3-1f5f70190b89 -->
