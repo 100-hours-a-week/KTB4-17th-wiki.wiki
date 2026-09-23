@@ -61,7 +61,7 @@
 | 단계 실제 DB CPU 최대 75% 목표로 환산한 필요 vCPU  |      |          |
 | ------------------------------------ | ---- | -------- |
 | 비피크                                  | 0.21 | 0.28     |
-| 피크                                   | 1.55 | **2.07** |
+| 피크                                   | 1.55 | 2.07 |
 
 2 CPU 기준 순간 최대 사용률은 77.5%로 목표 사용률 70%를 일시적으로 초과했지만 평균 사용률은 28.5%였기 때문에 2 CPU를 선택했다.
 
@@ -95,4 +95,4 @@ memory공식 명시 :
 mysql 기준 innodb_buffer_pool = 50\~75%권장 : [https://dev.mysql.com/doc/refman/8.0/en/memory-use.html](https://dev.mysql.com/doc/refman/8.0/en/memory-use.html)
 
 테스트 커넥션풀=10 근거자료: https://github.com/brettwooldridge/HikariCP
-<img width="1612" height="240" alt="image" src="https://github.com/user-attachments/assets/6e3396e5-3154-4fd3-9ed6-90d3f9c5cf31" />
+<img width="300" height="150" alt="image" src="https://github.com/user-attachments/assets/6e3396e5-3154-4fd3-9ed6-90d3f9c5cf31" />
