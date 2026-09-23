@@ -132,6 +132,11 @@ LLM의 답변 품질이 테스트의 목정이 아니기 떄문에 실제 외부
 ### 6.4 핵심 API 테스트
 
 #### Backend
+[테스트 도구]
+- **JUnit 5:** 테스트 실행과 결과 검증
+- **Spring Boot Test:** 애플리케이션 컨텍스트를 포함한 통합 테스트
+- **MockMvc:** 실제 네트워크 포트를 열지 않고 Spring MVC 계층에 가짜 HTTP 요청을 전송해준다
+- **Testcontainers MySQL:** 테스트용 MySQL 컨테이너 제공한다.
 
 [restapi]
 - 로그인
@@ -146,26 +151,26 @@ LLM의 답변 품질이 테스트의 목정이 아니기 떄문에 실제 외부
 - 채팅방 참여자만 메시지를 전송가능한지.
 
 
-- **JUnit 5:** 테스트 실행과 결과 검증
-- **Spring Boot Test:** 애플리케이션 컨텍스트를 포함한 통합 테스트
-- **MockMvc:** 실제 네트워크 포트를 열지 않고 Spring MVC 계층에 가짜 HTTP 요청을 전송해준다
-- **Testcontainers MySQL:** 테스트용 MySQL 컨테이너 제공한다.
 
 
 
 #### AI
+
+[테스트 도구]
+- **pytest:** 테스트 실행, 테스트 케이스 관리와 결과 검증 (fixture)
+- **FastAPI TestClient:** 실제 네트워크 포트를 열지 않고 Spring MVC 계층에 가짜 HTTP 요청을 전송해준다
+- **mock:** 외부 LLM API 호출을 예측 가능한 가짜 응답으로 대체
 
 - AI–사용자 연습 대화
 - AI 간 대화
 - 사주 분석
 - 관상 분석
 
-- **pytest:** 테스트 실행, 테스트 케이스 관리와 결과 검증 (fixture)
-- **FastAPI TestClient:** 실제 네트워크 포트를 열지 않고 Spring MVC 계층에 가짜 HTTP 요청을 전송해준다
-- **mock:** 외부 LLM API 호출을 예측 가능한 가짜 응답으로 대체
+
 
 
 Frontend, Backend, AI가 각각 별도 저장소로 관리되고 있어 전체 사용자 흐름을 검증하려면 세 서비스를 동일 버전으로 배포하고 연결하는 별도의 통합 테스트 환경이 필요하다. v2에서는 일정과 구축 비용을 고려해 E2E 테스트,통합테스트를 제외하고 저장소별 단위 테스트와 핵심 API 테스트를 진행한다. 
+
 ---
 
 ## 7. 참고 자료
