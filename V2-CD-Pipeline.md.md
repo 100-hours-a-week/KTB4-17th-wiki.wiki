@@ -31,13 +31,13 @@ V2에서는 배포 과정에서 다음과 같은 3단계 검증 구조를 사용
 
 | 단계 | 검증 목적 | 검증 방법 | 실패 시 처리 |
 | --- | --- | --- | --- |
-| Staging E2E | 주요 기능이 실제 환경에서 정상 동작하는가 | Staging ECS + Staging DB에서 핵심 시나리오 테스트 | Production 배포 중단 |
+| Staging Smoke Test | 주요 기능이 실제 환경에서 정상 동작하는가 | Staging ECS + Staging DB에서 핵심 시나리오 테스트 | Production 배포 중단 |
 | 배포상태 검증 | 신규 Task가 정상적으로 실행되고 안정화되는가 | ECS Deployment Circuit Breaker | Deployment 실패 및 자동 롤백 |
 | Production 검증 | 실제 트래픽에서도 신규 버전이 정상 동작하는가 | CloudWatch Alarm | Deployment 실패 및 자동 롤백 |
 
 각 단계는 서로 다른 문제를 검증한다.
 
-- **Staging E2E**: 기능 및 서비스 연동 검증
+- **Staging Smoke Test**: 기능 및 서비스 연동 검증
 - **Circuit Breaker**: 배포 및 Task 안정성 검증
 - **CloudWatch Alarm**: 실제 운영 트래픽에서 발생하는 이상 검증
 
@@ -60,7 +60,7 @@ Staging 환경은 상시 운영하지 않고 배포 시점에만 활성화한다
 | ALB | 기존 ALB 공유 |
 | 접근 경로 | `staging.star23.com` |
 | 실행 주체 | GitHub Actions |
-| 종료 조건 | E2E 성공 또는 실패 후 항상 종료 |
+| 종료 조건 | Smoke Test 성공 또는 실패 후 항상 종료 |
 
 Staging 환경은 Production과 ECS Cluster 및 ALB를 공유하지만 Target Group, ECS Service, DB를 분리하여 테스트가 Production 환경에 영향을 주지 않도록 한다.
 
@@ -147,7 +147,7 @@ V1에서는 Health Check 통과 여부만으로 배포 성공을 판단하였다
 
 V2에서는 배포 성공을 다음 세 단계로 확장한다.
 
-1. **Staging E2E 통과**
+1. **Staging Smoke Test 통과**
     - 실제 배포 환경과 유사한 환경에서 핵심 기능이 정상적으로 동작한다.
 2. **Production Deployment Steady State 도달**
     - 신규 Task가 정상적으로 실행되고 ECS Deployment가 Steady State에 도달한다.
@@ -167,7 +167,7 @@ V2에서는 배포 성공을 다음 세 단계로 확장한다.
 | 배포 방식 | Nginx 기반 Blue/Green | ECS Rolling Deployment | ECS Service 기반의 점진적 Task 교체 |
 | 배포 중 가용성 | 일정 시간 Blue/Green 환경 유지 | `minimumHealthyPercent`로 최소 Healthy Task 유지 | Rolling 중 서비스 처리 용량 유지 |
 | 배포 자원 제어 | Blue/Green 컨테이너 직접 관리 | `maximumPercent`로 최대 Task 수 제어 | 배포 중 추가 자원 사용량 제어 |
-| 배포 안정성 판단 | Health Check | Stag 환경 E2E Test, Steady State | 신규 Task의 기동 및 배포 안정화 실패 자동 감지 |
+| 배포 안정성 판단 | Health Check | Stag 환경 Smoke Test, Steady State | 신규 Task의 기동 및 배포 안정화 실패 자동 감지 |
 | 배포 후 검증 | 별도 검증 없음 | CloudWatch Alarm으로 5XX, Response Time 관찰 | 실제 사용자 트래픽 기반 이상 탐지 |
 | 배포 성공 기준 | Health Check 통과 | Steady State 도달 + 일정 시간 동안 Alarm 미발생 | 단순 기동 여부에서 실제 서비스 상태까지 검증 범위 확대 |
 | 장애 감지 | 개발자가 직접 확인 | Circuit Breaker + CloudWatch Alarm | 배포 과정의 장애 자동 감지 |
