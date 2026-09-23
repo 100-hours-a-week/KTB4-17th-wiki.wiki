@@ -1,6 +1,9 @@
 # MySQL 단일 DB 초기 CPU/RAM 사양 추정
 
 
+-> DB는.. 디스크가 아니자나ㅠ
+
+
 ## 1. 결론
 
  Writer와 Reader를 분리하지 않은 **단일 MySQL DB 노드 1대**가 ECS Fargate WAS 6대에서 발생하는 읽기와 쓰기 요청을 함께 처리하는 상황을 가정했습니다. 
