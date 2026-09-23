@@ -2,7 +2,7 @@
 
 
 ## Read Replication (읽기 수평 확장) 
-<img width="574" height="381" alt="스크린샷 2026-09-16 오후 10 15 05 복사본 2" src="https://github.com/user-attachments/assets/4bb87e84-9224-4925-83f9-51e1d103320f" />
+<img width="500" height="300" alt="스크린샷 2026-09-16 오후 10 15 05 복사본 2" src="https://github.com/user-attachments/assets/4bb87e84-9224-4925-83f9-51e1d103320f" />
 
 
 Write DB 사양을 고정하고 Read DB를 상시 1대 + 피크 시 추가하는 구조. 중단 시간이나 리샤딩 부담 없이 Read DB를 확장과 축소할 수 있다. 다만 현재 부하는 단일 인스턴스 용량을 생각했을 때 초기부터 분리할 근거가 없어 읽기 부하가 임계치에 근접하면 RDS 리드 레플리카로 필요 시점에 적용한다.
@@ -27,8 +27,7 @@ Write DB 사양을 고정하고 Read DB를 상시 1대 + 피크 시 추가하는
           └──────────────────── 복제 ─────────────┘
 ```
 
-<details>
-<summary><strong>Replica 동작 방식</strong></summary>
+#### Replica 동작 방식
 
 <img width="500" alt="데이터베이스 복제 구조" src="https://github.com/user-attachments/assets/54ea2071-06ce-407a-9262-3051dc76a097" />
 
@@ -55,8 +54,7 @@ Read/Write DB를 분리한 뒤 Write DB만 샤딩해 쓰기 I/O를 여러 노드
 2. **무중단 축소가 어렵다.** 전환 중 쓰기 요청을 위한 별도 큐와 재처리가 필요하다.
 3. **마이그레이션 중 쓰기를 동기화해야 한다.** 쓰기 DB는 변경이 계속 발생해 동기화 지연이 완전히 사라지는 시점을 보장하기 어렵고, 최종 전환 시점에는 정합성을 위해 짧게라도 쓰기를 중단해야 한다.
 
-<details>
-<summary><strong>리샤딩을 통한 샤드 축소 순서</strong></summary>
+#### 리샤딩을 통한 샤드 축소 순서
 
 <img width="500" alt="샤드 축소 및 데이터 마이그레이션 과정" src="https://github.com/user-attachments/assets/404c21a3-4aa8-42ec-9ed6-01568e8af886" />
 
