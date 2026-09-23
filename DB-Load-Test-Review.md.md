@@ -1,39 +1,57 @@
-<html><head></head><body><h1>read/write 분리 검토 및 부하 테스트</h1>
-<p>예상 QPS만으로는 SQL 한 건이 쓰는 CPU 시간이나 연결·데이터에 필요한 메모리를 알기 어렵다. 이를 보완하기 위해 로컬 Docker 환경(MySQL 8.0.40, 2 vCPU / 4 GiB, Buffer Pool 1 GiB)에서 부하 테스트를 진행했다.</p>
-<p>당초 확장 전략에서 검토한 read/write 분리 + Read DB ASG 구성을 전제로, 피크/비피크의 read·write QPS를 나눠 사양을 산정했다.</p>
-<p>다만 현재 애플리케이션 코드가 완성되지 않아 실제 쿼리 패턴 대신 대표 SQL로 구성한 세미 테스트이므로, 여기서 나온 값은 초기 후보다. 최종 인스턴스(<code>db.r6g.large</code>)에서 실제 트래픽으로 재검증한다.</p>
-<h2>SQL 유형별 실측</h2>
+# DB 부하테스트 재검증: 단일 DB 기준 CPU·RAM 산정
 
-SQL 유형 | CPU 시간/건 | 달성 QPS | 오류율
--- | -- | -- | --
-프로필 조회 | 36.2 µs | 11,290 | 0%
-채팅 이력 조회 | 89.5 µs | 9,808 | 0%
-받은 좋아요 조회 | 45.8 µs | 12,441 | 0%
-매칭 조회 | 45.0 µs | 12,222 | 0%
-좋아요 쓰기 | 101.7 µs | 5,141 | 0%
-채팅 쓰기 | 110.2 µs | 2,108 | 0%
-가상 매칭 데이터 쓰기 | 105.2 µs | 2,534 | 0%
+## 1. 배경
+
+확장 방식을 read DB와 write DB 분리로 잡고 부하테스트를 진행했다.
+피크 기준으로 CPU는 1대로도 부하를 받을 수 있다는 결론이 나왔고 부하는 예상보다 작았다.
+이에 따라 write DB와 read DB의 CPU·RAM 사용량을 합산해 단일 DB 사양을 계산했다.
+
+## 2. 기존 테스트의 문제점
+
+- **RAM 이중 계산**: 같은 데이터는 메모리에 한 번만 올라간다. 두 DB의 RAM을 단순 합산하면 중복 데이터가 두 번 계산되므로  합이 아니라 합집합으로 계산해야 한다.
+- **혼합 부하 CPU 미반영**: 기존 테스트는 한 대에서 읽기와 쓰기가 동시에 실행되지 않았다. 따라서 읽기·쓰기가 동시에 발생할 때의 CPU 사용이 측정값에 포함되지 않았다.
+
+## 3. 해결 방향
+
+단일 DB 1대 기준으로 읽기와 쓰기를 동시에 가하는 혼합 부하 테스트를 새로 진행했다.
+이렇게 하면 혼합 부하의 CPU를 직접 측정하고 메모리는 실제 Buffer Pool 사용량으로 확인할 수 있다.
+
+## 4. 단일 DB 혼합 CPU 부하 실측
+
+목표 QPS를 오류 없이 처리했고, CPU 70% 기준 필요량은 0.501 vCPU로 **1 vCPU**면 충분하다.
+
+| 항목 | 목표 | 실제 |
+|---|---:|---:|
+| 읽기 QPS | 1545 | 1545.4 |
+| 쓰기 QPS | 712 | 711.0 |
+| 합계 QPS | 2257 | 2256.5 |
+| 오류율 | 0% | 0.000% |
+| 평균 지연 | - | 0.99 ms |
+| 컨테이너 CPU | - | 0.351 cores |
+| 목표 CPU 70% 기준 필요량 | - | 0.501 vCPU → 1 vCPU |
+
+**계산식**
+
+- 필요 CPU = 실측 CPU ÷ 목표 사용률
+- 필요 CPU = 0.351 ÷ 0.70 = 0.501 vCPU
+
+## 5. 단일 DB 메모리 계산
+
+계산상 필요 RAM은 **0.53 GiB**이며, RAM 후보는 **8 GiB**로 잡았다.
+
+| 항목 | 값 |
+|---|---|
+| 실측 Buffer Pool 사용량 | 518 MiB / 1.00 GiB |
+| 서버 연결 상태 | max_connections=1000, Max_used_connections=152, Threads_running=2 |
+| 목표 BP (프로필만 캐시 대상) | 0.06 GiB |
+| Non-BP | 0.31 GiB |
+| 연결당 메모리 | 454 KiB × 151 = 0.07 GiB |
+
+**계산식**
+
+- 필요 RAM = (목표 BP + Non-BP + 연결 메모리) ÷ 목표 사용률
+- 필요 RAM = (0.06 + 0.31 + 0.07) ÷ 0.80 = **0.53 GiB**
+
+## 6. 결론 및 확인 필요 사항
 
 
-<h2>분리하지 않은 이유</h2>
-<p>read/write 분리와 확장 방식을 고려해 테스트했으나, 현재 부하 수준에서는 Writer와 Reader를 물리적으로 분리할 근거를 확인하지 못했다.</p>
-<p>위 표의 달성 QPS를 처리 용량으로 보면, 쓰기 SQL 중 처리량이 가장 낮은 채팅 쓰기(2,108 QPS)를 보수적 기준으로 삼아도 피크 쓰기 712 QPS는 약 <strong>34%</strong> 수준이다. 피크 읽기 1,545 QPS는 처리량이 가장 낮은 읽기인 채팅 이력 조회(9,808 QPS) 대비 약 16% 수준으로 더 여유가 있다. 즉 피크에서도 단일 인스턴스 처리 용량의 약 1/3 이내에 머문다.</p>
-<p>분리를 전제로 산정한 값을 단일 인스턴스에 합쳐도 되는 이유는, 합산 시 Writer 기준 RAM(약 10.7 GiB)이 지배적이라 Reader 요구(약 1.9 GiB)가 그 안에 흡수되고, CPU도 Writer·Reader를 더해 약 0.3 vCPU 수준이라 단일 인스턴스(2 vCPU)에 충분히 들어가기 때문이다. 따라서 물리적으로 나눠서 얻는 이득이 없다.</p>
-<p>또한 RDS는 리드 레플리카 추가나 인스턴스 확장을 필요한 시점에 손쉽게 적용할 수 있으므로, 초기부터 DB를 분리하기보다 실제 부하가 임계치에 근접하는 시점에 관리형 확장 기능으로 대응하는 것이 합리적이라고 판단했다.</p></body></html>
-
-
-
-
-### 출처 
-
-CPU 공식 :https://neo4j.com/developer/kb/capacity-planning-example/
-
-안정적인 목표 사용률 aws공식 : https://docs.aws.amazon.com/ko_kr/wellarchitected/latest/reliability-pillar/rel_adapt_to_changes_proactive_adapt_auto.html
-
-service demand 테스트 결과 : https://docs.aws.amazon.com/ko_kr/whitepapers/latest/optimizing-mysql-on-ec2-using-amazon-ebs/mysql-benchmark-observations-and-considerations.html
-
-memory공식 명시 : https://www.packtpub.com/en-us/learning/how-to-tutorials/getting-started-innodb
-
-mysql 기준 innodb_buffer_pool = 50~75%권장 : https://dev.mysql.com/doc/refman/8.0/en/memory-use.html
-
-max_conn=151 https://dev.mysql.com/worklog/task/?id=9704
