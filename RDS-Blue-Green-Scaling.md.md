@@ -1,4 +1,5 @@
 # Blue-Green 확장 동작
+<img width="574" height="381" alt="스크린샷 2026-09-16 오후 10 15 05 복사본 2" src="https://github.com/user-attachments/assets/4bb87e84-9224-4925-83f9-51e1d103320f" />
 
 
 ## 동작 방식
