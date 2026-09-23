@@ -1,6 +1,6 @@
 # CI/CD 설계
 
-## 1. 기존 CD 파이프라인의 한계
+## 0. 기존 CD 파이프라인의 한계
 
 V1에서는 GitHub Actions를 통해 이미지를 빌드한 뒤 EC2에 SSH로 접속하여 배포 스크립트를 실행하고, Nginx 기반 Blue/Green 방식으로 배포하였다.
 
@@ -20,6 +20,10 @@ V1에서는 신규 컨테이너가 Health Check를 통과하면 정상 배포로
 - 배포 실패 시 이전 정상 Deployment로 자동 롤백한다.
 
 ---
+
+## 1. CD 파이프라인 요약
+<img width="811" height="287" alt="image" src="https://github.com/user-attachments/assets/3ecdf3a6-699c-4f26-9059-cce773fc9ef9" />
+
 
 ## 2. 전체 배포 전략
 
