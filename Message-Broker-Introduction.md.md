@@ -53,3 +53,30 @@ sequenceDiagram
 각 조회는 사용자의 마지막 수신 메시지 ID 또는 방별 마지막 메시지 순번 이후를 기준으로 수행한다. 이미 전달된 메시지는 메시지 ID로 중복 제거한다.
 메세지 브로커에 채팅의 본문을 담지 않는 이유는 채팅 메세지는 유실되면 안되는데 pub/sub은 구독이 없어지면 데이터가 버려지기 때문에 데이터 유실이 발생할 수 있어서 RDS에 저장합니다. 
  [Valkey Pub/Sub 전달 특성](https://valkey.io/topics/pubsub/)
+
+
+
+## Transactional Outbox 문제 발생 
+
+등장 배경 ) 하나의 업무 요청에서 DB변경과 메세지 브로커 발행 둘다 성공 해야하는데 둘 중 하나만 성공 가능할때 
+문제 )DB와 메시지 브로커는 서로 다른 시스템이므로 일반적인 DB 트랜잭션 하나로 두 작업을 함께 커밋하거나 롤백할 수 없음.
+```
+Application
+   ├─ Database에 UPDATE
+   └─ Message Broker에 PUBLISH
+   
+   - 메세지브로커와 DB는 서로 독립적으로 실행됨.
+   - DB를 먼저 update 경우
+   - 메세지를 먼저 보내는 경우 , 두 작업을 동시에 실행해도 원자성은 생기지 않음
+```
+
+## Transactional Outbox도입
+원본 테이블과 Outbox 테이블에 같은 트랜잭션으로 저장한 뒤 Relay가 Outbox 데이터를 읽어 이미 존재하는 메시지 브로커에 이벤트를 발행.
+<img width="500" height="200" alt="image" src="https://github.com/user-attachments/assets/782fddcc-cd1a-47fc-8107-00b83209e20d" />
+
+채팅 서버에 위에 내용을 적용 하면 
+1. 사용자가 메세지 전송 
+2. DB 트랜잭션 →원본테이블에 채팅 메세지 저장 →Outbox 테이블에 이벤트 저장 (원본 = 채팅 이력 , outbox = 이벤트 정보)
+3. relay가 oubox를 읽어서 이벤트 조회
+4. 기존 메세지 브로커에 publish
+5. 채팅 서버가 채팅방에 연결된 사용자에세 websocket으로 전송
