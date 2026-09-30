@@ -56,9 +56,8 @@ sequenceDiagram
 
 
 
-## Transactional Outbox 문제 발생 
+## Transactional Outbox 문제가 예상됨.
 
-등장 배경 ) 하나의 업무 요청에서 DB변경과 메세지 브로커 발행 둘다 성공 해야하는데 둘 중 하나만 성공 가능할때 
 문제 )DB와 메시지 브로커는 서로 다른 시스템이므로 일반적인 DB 트랜잭션 하나로 두 작업을 함께 커밋하거나 롤백할 수 없음.
 ```
 Application
