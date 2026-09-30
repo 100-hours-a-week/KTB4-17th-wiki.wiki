@@ -7,6 +7,7 @@
 
 
 
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -20,19 +21,20 @@ sequenceDiagram
     A->>S1: 메시지 전송
     S1->>R: 메시지 저장 및 commit
     R-->>S1: 저장 완료
-    S1->>V: 방 ID·메시지 ID·수신자 ID 발행
+    S1->>V: 방 ID·메시지 ID·수신자 ID·본문 발행
     V-->>S1: 이벤트 전달
     V-->>S2: 이벤트 전달
     S1->>S1: 로컬 WebSocket 연결 확인
     S2->>S2: 로컬 WebSocket 연결 확인
-    S2-->>B: 새 메시지 알림
+    S2-->>B: 이벤트 본문 그대로 전달 (RDS 조회 없음)
 
     Note over V,S2: 구독이 끊기면 이벤트는 보관되지 않음
     S2->>V: 재구독
     S2->>R: 마지막 수신 메시지 이후 조회
     R-->>S2: 누락 메시지 반환
-    S2-->>B: 누락 메시지 전달
+    S2-->>B: 누락 메시지 전달 (메시지 ID로 중복 제거)
 ```
+
 
 ## 메시지 전달 흐름
 
