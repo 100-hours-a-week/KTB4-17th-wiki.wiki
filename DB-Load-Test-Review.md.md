@@ -92,4 +92,3 @@ memory공식 명시 :
 mysql 기준 innodb_buffer_pool = 50\~75%권장 : [https://dev.mysql.com/doc/refman/8.0/en/memory-use.html](https://dev.mysql.com/doc/refman/8.0/en/memory-use.html)
 
 테스트 커넥션풀=10 근거자료: https://github.com/brettwooldridge/HikariCP
-<img width="300" height="150" alt="image" src="https://github.com/user-attachments/assets/6e3396e5-3154-4fd3-9ed6-90d3f9c5cf31" />
