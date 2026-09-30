@@ -29,7 +29,6 @@ Application
    - 메세지를 먼저 보내는 경우 , 두 작업을 동시에 실행해도 원자성은 생기지 않음
 ```
 
-## Transactional Outbox
 원본 테이블과 Outbox 테이블에 같은 트랜잭션으로 저장한 뒤 Relay가 Outbox 데이터를 읽어 이미 존재하는 메시지 브로커에 이벤트를 발행.
 <img width="500" height="200" alt="image" src="https://github.com/user-attachments/assets/782fddcc-cd1a-47fc-8107-00b83209e20d" />
 
