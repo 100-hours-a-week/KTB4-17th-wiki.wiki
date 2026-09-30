@@ -16,7 +16,7 @@ Kafka를 사용이 가능하긴 하지만 같은 소비자 그룹에 속한 서�
 Redis OSS도 Pub/Sub을 지원 하지만 현재 서비스에는 Redis OSS에만 필요한 기능이나 기존 Redis 전용 의존성이 없다. Valkey는 Redis와 호환되는 Pub/Sub 기능을 제공하므로 현재 구현 방식을 그대로 사용할 수 있고 AWS 기준 동일 조건에서 Redis OSS보다 노드 비용도 20% 낮아 Valkey Pub/Sub을 선택했다.
 
 
-## ## Transactional Outbox 문제 고려 
+## Transactional Outbox 문제 고려 
 
 문제 )DB와 메시지 브로커는 서로 다른 시스템이므로 일반적인 DB 트랜잭션 하나로 두 작업을 함께 커밋하거나 롤백할 수 없음.
 ```
