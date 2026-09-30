@@ -7,7 +7,7 @@
 
 ## Amazon SQS
 
-SQS는 현재 원하는 팬아웃 기능을 사용하려면 하나의 메세지를 또 여러개로 보내주는 aws서비스를 사용해야한다. 현재는 두 서버가 같은 Valkey 채널을 구독하는 구조가 더 단순하므로 SNS와 SQS 조합은 선택하지 않았다. (https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-short-and-long-polling.html), [SNS·SQS 팬아웃](https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html)
+SQS는 현재 원하는 팬아웃 기능을 사용하려면 하나의 메세지를 또 여러개로 보내주는 SNS같은 별도의 서비스를 사용해야한다. 현재는 두 서버가 같은 Valkey 채널을 구독하는 구조가 더 단순하므로 SNS와 SQS 조합을 선택할 이유를 찾기 못했다. (https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-short-and-long-polling.html), [SNS·SQS 팬아웃](https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html)
 
 ## Apache Kafka
 Kafka를 사용이 가능하긴 하지만 같은 소비자 그룹에 속한 서버는 메시지 하나를 한 서버만 나눠 받으므 두 서버 모두 받으려면 서버마다 별도의 그룹이 있어여 한다. 채팅 메시지는 이미 RDS에 저장하고 있으므로 Kafka에 이벤트를 따로 저장하고 관리할 필요가 없다. 그래서 현재는 설정이 간단한 Valkey Pub/Sub을 선택했다.[Apache Kafka 소비자 문서](https://kafka.apache.org/42/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html)
