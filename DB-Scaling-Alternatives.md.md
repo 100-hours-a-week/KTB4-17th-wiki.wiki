@@ -73,7 +73,7 @@ Read/Write DB를 분리한 뒤 Write DB만 샤딩해 쓰기 I/O를 여러 노드
 - [[MongoDB 공식 문서 — 샤드 클러스터에서 샤드 제거](https://www.mongodb.com/ko-kr/docs/manual/tutorial/remove-shards-from-cluster/)](https://www.mongodb.com/ko-kr/docs/manual/tutorial/remove-shards-from-cluster/)
 
 ## Aurora Serverless v2 
-— 피크 시점이 명확해 상시 자동 스케일링은 비용 비효율(확장과 축소 관점)
+:서비스 특성상 피크 시점이 명확해 상시 자동 스케일링은 비용 비효율이다.
 
 부하에 따라 다운타임 없이 용량이 자동 조절되는 관리형 서비스 부하 발생 시점을 특정할 수 없는 경우에 적합하다. 그러나 우리 서비스는 피크가 오후 8~10시로 명확해 자동 스케일링의 이점이 크지 않고 비용이 비싸다. 부하가 발생하지 않는 시점에도 7000명으로 꽤 많은 사용자가 이용한다. 
 
