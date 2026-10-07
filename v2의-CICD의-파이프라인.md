@@ -1,4 +1,3 @@
-# V2 CI 파이프라인 
 
 > 기존 설계 문서: [V2 CI Pipeline](https://github.com/100-hours-a-week/KTB4-17th-wiki/wiki/V2-CI-Pipeline.md)
 
