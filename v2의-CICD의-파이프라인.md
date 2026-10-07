@@ -1,10 +1,10 @@
-# V2 CI 파이프라인 변경 사항
+# V2 CI 파이프라인 
 
 > 기존 설계 문서: [V2 CI Pipeline](https://github.com/100-hours-a-week/KTB4-17th-wiki/wiki/V2-CI-Pipeline.md)
 
 ---
 
-## Backend
+## Backend CI
 
 ### 1. 단위 테스트 도입
 
