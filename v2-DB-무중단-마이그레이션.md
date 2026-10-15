@@ -30,7 +30,7 @@ v1 DB
 
 #### 1.2.2. 메시지 큐 도입
 
-<img width="844" height="343" alt="image" src="https://github.com/user-attachments/assets/d2fa4def-d325-4062-9add-93eecaffabdb" />
+<img width="844" height="343" alt="image" src="https://github.com/user-attachments/assets/cf0646d8-6807-4a79-9ff3-ecccd591ce25" />
 
 ```text
 v1 DB
