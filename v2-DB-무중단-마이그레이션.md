@@ -13,7 +13,7 @@
 
 #### 1.2.1. 쓰기 중단 + CDC 방식
 
-![쓰기 중단 및 CDC 방식](image.png)
+<img width="844" height="343" alt="image" src="https://github.com/user-attachments/assets/6b3de4e2-5e69-4692-ab22-ad646c4b2379" />
 
 - **Full Load**: v1 DB의 기존 데이터를 v2 RDS로 복제
 - **CDC**: 마이그레이션 중 발생하는 변경 데이터를 지속적으로 복제
@@ -30,7 +30,7 @@ v1 DB
 
 #### 1.2.2. 메시지 큐 도입
 
-![메시지 큐 도입 방식](image.png)
+<img width="844" height="343" alt="image" src="https://github.com/user-attachments/assets/d2fa4def-d325-4062-9add-93eecaffabdb" />
 
 ```text
 v1 DB
