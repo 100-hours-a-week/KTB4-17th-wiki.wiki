@@ -126,6 +126,7 @@ source와 target에 **`FULL OUTER JOIN` 진행 → 채팅 건수 비교**
 
 
 <br>
+
 #### (2) 질적 검증: 데이터 값, 관계, api확인
 
 - checksum: source와 target의 데이터 일치 여부 확인
