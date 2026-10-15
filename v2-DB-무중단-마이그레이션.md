@@ -130,13 +130,13 @@ source와 target에 **`FULL OUTER JOIN` 진행 → 채팅 건수 비교**
   - DB마이그레이션 전후 테이블의 행,컬럼값 비교.
 
 [ 동작 방식 ]
-
+```
 select권한 확인
 → 테이블 마다 checksum 쿼리 생성함
 → `CRC32`로 행의 값을 숫자로 만듦
 → 그 결과를 XOR로 합침 (최종 checksum= h1 xor h2 xor h3)
 → source와 target의 체크썸 비교
-
+```
 출처: [https://dev.mysql.com/doc/refman/8.4/en/checksum-table.html](https://dev.mysql.com/doc/refman/8.4/en/checksum-table.html)
 
 
