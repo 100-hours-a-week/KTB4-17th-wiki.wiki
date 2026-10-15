@@ -97,6 +97,51 @@ v1 DB
   - SQL 실행 시간, 호출 건수
 
 
+### 2.4. 데이터 정합성 검증 : full outer join 방식, checksum방식 
+
+## (1) 양적 검증: 데이터의 갯수나 존재유무
+
+- 기존: row수 세기 → **양방향 `GROUP BY` 결과를 `FULL OUTER JOIN`으로 비교**
+
+  Source 테이블과 Target 테이블을 동일한 기준으로 `GROUP BY`한 뒤 두 결과를 `FULL OUTER JOIN`하여 집계치 차이를 검증.
+
+### 동작 방식
+
+채팅방 id로 group by를 각각 진행
+
+| chat_room_id | row_count |
+| ------------ | --------- |
+| 100          | 50        |
+| 200          | 30        |
+| 300          | 20        |
+
+source와 target에 **`FULL OUTER JOIN` 진행 → 채팅 건수 비교**
+
+| chat_room_id | Source 건수 | Target 건수 |
+| ------------ | ----------- | ----------- |
+| 100          | 50          | 50          |
+| 200          | 30          | 28          |
+| 300          | 20          | 0           |
+| 400          | 0           | 10          |
+
+## (2) 질적 검증: 데이터 값, 관계, api확인
+
+- checksum: source와 target의 데이터 일치 여부 확인
+  - DB마이그레이션 전후 테이블의 행,컬럼값 비교.
+
+### 동작 순서
+
+select권한 확인
+→ 테이블 마다 checksum 쿼리 생성함
+→ `CRC32`로 행의 값을 숫자로 만듦
+→ 그 결과를 XOR로 합침 (최종 checksum= h1 xor h2 xor h3)
+→ source와 target의 체크썸 비교
+
+출처: [https://dev.mysql.com/doc/refman/8.4/en/checksum-table.html](https://dev.mysql.com/doc/refman/8.4/en/checksum-table.html)
+
+
+---
+
 ## 3. 단계별 마이그레이션 테스트
 
 ### 3.1. 쓰기 중단 + CDC 마이그레이션
