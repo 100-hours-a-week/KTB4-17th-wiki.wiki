@@ -99,13 +99,13 @@ v1 DB
 
 ### 2.4. 데이터 정합성 검증 : full outer join 방식, checksum방식 
 
-## (1) 양적 검증: 데이터의 갯수나 존재유무
+#### (1) 양적 검증: 데이터의 갯수나 존재유무
 
 - 기존: row수 세기 → **양방향 `GROUP BY` 결과를 `FULL OUTER JOIN`으로 비교**
 
   Source 테이블과 Target 테이블을 동일한 기준으로 `GROUP BY`한 뒤 두 결과를 `FULL OUTER JOIN`하여 집계치 차이를 검증.
 
-### 동작 방식
+[ 동작 방식 ]
 
 채팅방 id로 group by를 각각 진행
 
@@ -124,12 +124,12 @@ source와 target에 **`FULL OUTER JOIN` 진행 → 채팅 건수 비교**
 | 300          | 20          | 0           |
 | 400          | 0           | 10          |
 
-## (2) 질적 검증: 데이터 값, 관계, api확인
+#### (2) 질적 검증: 데이터 값, 관계, api확인
 
 - checksum: source와 target의 데이터 일치 여부 확인
   - DB마이그레이션 전후 테이블의 행,컬럼값 비교.
 
-### 동작 순서
+[ 동작 방식 ]
 
 select권한 확인
 → 테이블 마다 checksum 쿼리 생성함
