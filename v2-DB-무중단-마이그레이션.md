@@ -51,28 +51,15 @@ v1 DB
 | 쓰기 | `POST /api/v1/chat-rooms/{chatRoomId}/messages` |
 | 읽기 | `GET /api/v1/chat-rooms/{chatRoomId}/messages?size=20` |
 
-### 1.4. 테스트 부하
 
-- 10 RPS
-- 50 RPS
-- 100 RPS
+### 1.4. Rollback 기준
 
-#### 측정 항목
+: 3분 이내 정상화되지 않거나 복구 불가능한 오류가 확인되면 부하를 중지하고 즉시 수동 Rollback한다.
+- [롤백 조건]
+- Backend Task  실패가 **3회** 발생
+- ALB Health Check가 **2회 연속** 실패
+- Health Check 응답시간이 **5초**를 초과
 
-- API 에러율
-- 읽기/쓰기 p95 Latency
-- DMS Replication Lag(복제 지연이 0인 지점)
-- Commit 또는 Rollback 결과
-
-### 1.5. Rollback 기준
-
-- Target RDS 연결 실패
-- Backend 기동 실패
-- API 에러율 급증
-- 데이터 정합성 검증 실패
-- 허용 범위를 초과하는 Latency 발생
-
-> 위 조건 발생 시 Target 전환을 중단하고 Source DB로 복구한다.
 
 ## 2. 마이그레이션 환경 구성
 
@@ -106,14 +93,9 @@ v1 DB
 - **AWS 인프라**
   - Backend 서비스 수(ECS 컨테이너 개수)
   - ALB Health Check 확인
+- **WhaTap**
+  - SQL 실행 시간, 호출 건수
 
-### 2.4. Rollback 조건
-
-> 3분 이내 정상화되지 않거나 복구 불가능한 오류가 확인되면 부하를 중지하고 즉시 수동 Rollback한다.
-
-- Backend Task 실패가 **3회** 발생
-- ALB Health Check가 **2회 연속** 실패
-- Health Check 응답 시간이 **5초**를 초과
 
 ## 3. 단계별 마이그레이션 테스트
 
