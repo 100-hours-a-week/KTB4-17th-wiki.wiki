@@ -193,4 +193,103 @@ select권한 확인
 - 데이터 중복: **0건**
 
 
-## 3.2. 쓰기 중단 + Queue
+## 3.2. SQS를 도입한 무중단 DB마이그레이션 
+
+
+
+### 1.  전환과정
+
+```text
+기본 상태      →      쓰기 SQS 도입     →   DB 연결 전환      →            큐 소진      →       쓰기 중단    →      큐 내용 쓰기
+v1 DB에 직접 저장    SQS에 202 접수     ECS의 BE 1,2를 롤링 교체    Consumer가 RDS에 저장      복제 지연 =0 확인      RDS 직접 저장
+```
+
+
+### 2.  결과
+
+| 항목 | 결과 |  |
+|---|---:|---|
+| 쓰기, 읽기 실패 | 0건 |  |
+쓰기 중단->첫쓰기 시간                                                                                                          54.8초                
+| DLQ | 전 구간 0
+|
+
+### 3. 단계별 실행
+
+#### 3.1 기존 v1 DB에  저장
+
+19:44:19 부하 시작 후 ALB 요청과 2xx 응답이 같이 증가한다. 초기 기준선에서 대규모 5xx 징후는 보이지 않는다.
+
+![기준선 ALB 요청과 5xx](/Users/garyeong/IdeaProjects/KTB4-17th-CLOUD-ecs/scripts/migration/results/v4-r10-20261017-1944/screens/194748-baseline/00-alb-requests-and-5xx.png)
+
+
+
+#### 3.2 채팅 쓰기를 SQS로 전환하고 기존 DB 쓰기 종료
+
+19:47:55 BUFFER 전환을 시작해 28초 후 완료했다. 이후 채팅 쓰기는 RDS에 즉시 저장되지 않고 SQS FIFO에 `202 Accepted` 됨.
+19:48:20 스냅샷에서 visible 큐는 502건, 19:48:49에는 1,080건으로 증가했다.
+마지막으로 전환 도중 기존 DB에 새로운 데이터가 들어가지 않도록 v1 DB를 읽기 전용 상태로 변경했다.
+![BUFFER 전환 후 SQS 전송 시작](/Users/garyeong/IdeaProjects/KTB4-17th-CLOUD-ecs/scripts/migration/results/v4-r10-20261017-1944/screens/194816-mode-buffer/03-write-buffer-queue-fifo.png)
+
+
+#### 3.3 BE v1 DB -> v2 DB 연결 롤링 전환
+
+19:49:28부터 20:00:00까지 632초 동안 ECS의  BE 1,2의 DB 연결을 v1 DB에서 v2 RDS로 롤링 전환했다. 
+이 동안 BUFFER를 유지했기 때문에 쓰기 요청은 계속 SQS에 접수됐고, 큐는 19:54:49의 8,276건에서 19:59:58의 14,442건까지 쌓였다.
+롤링 중 구 타깃과 신규 타깃이 교체되며 unhealthy 지표가 일시적으로 나타나지만 실제로 실패 처리된 요청은 없다.
+
+![DB 전환 중 BE 타깃 상태](/Users/garyeong/IdeaProjects/KTB4-17th-CLOUD-ecs/scripts/migration/results/v4-r10-20261017-1944/screens/195445-switch-in-progress/02-be-target-health.png)
+
+
+#### 3.4 SQS에 쌓인 메시지를 RDS에 저장
+
+20:00:00 SQS에 쌓인 채팅 메시지를 RDS로 옮기기 위한 준비를 시작했다. 모든 백엔드 서버에 해당 설정을 적용하는 데 28초가 걸렸다.
+Consumer 기동 시점의  큐는 16,678건이었고 실행 준비에 107초가 걸렸다. Consumer 기동에 107초가 걸리는 동안도 쓰기가 계속 접수되어 적체가 피크까지 증가했다.
+- Consumer 시작 시 대기 메시지: 16,678건
+- 신규 메시지 유입: 약 10건/초
+- 큐 소진 시간: 약 5분 31초
+- Consumer CPU 최고치: 약 94%
+- DLQ 및 유실: 0건
+
+
+![Consumer 시작 시점의 SQS 적체](/Users/garyeong/IdeaProjects/KTB4-17th-CLOUD-ecs/scripts/migration/results/v4-r10-20261017-1944/screens/200209-consumer-start/03-write-buffer-queue-fifo.png)
+Consumer 처리량을 늘렸다면  대기 중인 메세지를 줄일 수 있을 걸로 기대한다. 현재 처리량이 60/s일떄   16,678 ÷ 180초 + 10건/s≈ 103건/초로 현재보다 1.7배 늘리면 된다는 계산이 나온다.
+
+
+#### 3.5 SQS 메시지 처리 완료 및 신규 쓰기 일시 중단
+
+v20:02:16부터 Consumer가 SQS에 쌓인 메시지를 RDS에 저장하기 시작했다. 당시 SQS에는 처리 대기 중인 메시지가 16,678건 있었으며, 20:07:47에 모든 메시지 처리가 완료되어 대기 건수가 0이 됐다.
+
+![전체 구간의 SQS 적체와 소진](/Users/garyeong/IdeaProjects/KTB4-17th-CLOUD-ecs/scripts/migration/results/v4-r10-20261017-1944/screens/201353-final/03-write-buffer-queue-fifo.png)
+
+
+
+![전 구간 DLQ 0](/Users/garyeong/IdeaProjects/KTB4-17th-CLOUD-ecs/scripts/migration/results/v4-r10-20261017-1944/screens/201353-final/04-dlq-must-stay-0.png)
+
+**해석:** DLQ 는 실패한 메세지 보관 큐로 Consumer가 여러번 처리해도 실패하는 메세지를 격리하는 것으로 해당  구간 0이다. 
+반복 실패로 격리된 poison message는 관측되지 않았다. 
+
+#### 3.6 DS 직접 저장으로 정상화
+20:08:41부터 채팅 메시지를 SQS가 아닌 RDS에 바로 저장하는 방식으로 전환했다. 
+모든 백엔드 서버에 새로운 설정이 적용되는 데 27초가 걸렸으며, 20:09:08에 전환이 완료됐다.
+
+[ 자원 사용량 확인 ]
+![RDS 부하와 쿼리](/Users/garyeong/IdeaProjects/KTB4-17th-CLOUD-ecs/scripts/migration/results/v4-r10-20261017-1944/screens/201353-final/05-rds-load-and-queries.png)
+  10 RPS 쓰기 부하에서의 CPU 37%사용 했음으로  더 큰 운영 부하에 대해서는 자원이 자원이 더 필요할 수 있다. 
+
+![BE와 Consumer CPU·메모리](/Users/garyeong/IdeaProjects/KTB4-17th-CLOUD-ecs/scripts/migration/results/v4-r10-20261017-1944/screens/201353-final/07-ecs-be-consumer-cpu-and-memory.png)
+
+Consumer CPU는 기동 초기 약 94%까지 상승한 후 큐가 줄어들면서 하락했고 메모리는 약 27~28%를 유지했다.
+ 단일 Consumer가 적체를 빠르게 처리하는 동안 CPU 중심으로 동작한다. 
+
+
+
+
+
+
+
+
+
+`
+
+
