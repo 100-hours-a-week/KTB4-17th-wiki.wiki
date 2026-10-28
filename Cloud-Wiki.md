@@ -14,8 +14,12 @@
 5. [[쿠버네티스 설계|5. 쿠버네티스 설계]]
 
 ---
+
+
 PL 1. [[EKS 컴퓨팅 방식 선정|EKS 컴퓨팅 방식 선정 (일반 EKS vs EKS Fargate vs EKS AutoMode)]]
 PL 2. 
+
+
 ---
 
 ## 개발
