@@ -16,7 +16,7 @@
 ---
 
 
-PL 1. [[EKS 컴퓨팅 방식 선정|EKS 컴퓨팅 방식 선정 (일반 EKS vs EKS Fargate vs EKS AutoMode)]]
+PL 1. [[EKS 컴퓨팅 방식 선정|EKS 컴퓨팅 방식 선정 (일반 EKS vs EKS Fargate vs EKS AutoMode)]] <br>
 PL 2. 
 
 
