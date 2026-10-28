@@ -75,6 +75,25 @@ component: api-server
 framework: spring
 resource : cpu,gpu
 ```
+### 3. Request/Limit & Qos Class
 
+Pod | Request | Limit | Qos Class
+-- | -- | -- | --
+User API Service Pod | 1cpu, 2mem | 2cpu, 4mem | Burstable
+Onboarding API Service Pod | 1cpu, 2mem | 2cpu, 4mem | Burstable
+Onboarding Persona AI Service | 0.5cpu, 1mem | 1cpu, 2mem | Burstable
+Onboarding Face Certify AI Service | 2cpu, 4mem | 2cpu, 4mem | Guaranteed
+Chat API Service | 1cpu, 2mem | 2cpu, 4mem | Burstable
+Chat Socket Service | 1cpu, 2mem | 2cpu, 4mem | Burstable
+Chat AI Practice Service | 0.5cpu, 1mem | 1cpu, 2mem | Burstable
+Chat AI Simulation Service | 0.5cpu, 1mem | 1cpu, 2mem | Burstable
+Chat AI CleanUp Service | 0.5cpu, 1mem | 1cpu, 2mem | Burstable
+Recommend API Service | 1cpu, 2mem | 2cpu, 4mem | Burstable
+Recommend Batch Job |   |   |  
+Auth API Service | 1cpu, 2mem | 2cpu, 4mem | Burstable
+vLLM Model | 12cpu, 31mem | 12cpu, 31mem | Guaranteed
+
+
+<!-- notionvc: 91dd4000-c97d-49e6-8586-278f33d7b71a -->
 
 
