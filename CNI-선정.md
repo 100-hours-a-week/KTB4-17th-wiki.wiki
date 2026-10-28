@@ -291,3 +291,14 @@ Istio
 
 이를 통해 특정 Networking Solution 하나에 모든 요구사항을 집중시키지 않고,
 **AWS VPC Networking과 Service Mesh의 역할을 분리하여 각 계층의 요구사항을 처리한다.**
+
+# 4-2. Ingress vs Gateway
+
+현재 외부 → 내부로 흐르는 네트워크 트래픽의 요구사항은 다음과 같다
+
+- Path 기반 Routing
+- 외부 Rate Limit
+- 요청 크기 제한
+- TLS 종료
+
+위와 같은 요구사항은 Ingress로 충분히 처리가 가능하다.
