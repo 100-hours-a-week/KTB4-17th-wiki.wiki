@@ -102,6 +102,28 @@ LLM Namespace
 ```
 ### 2. Pod Labeling 설정
 ```Labeling 종류```
+#### [네이밍 규칙]
+
+**name: user-api**
+이름만 보고 어떤 서비스의 어떤 Pod인지 알 수 있고 kubectl 조회나 로그 검색에서 바로 구분된다.
+
+**version: v1.2.1**
+ 장애가 났을 때 어느 배포에서 생긴 문제인지 추적하고 롤백할 수 있고 배포 주기가 얼마나 되는지 예측할 수 있다.
+
+**team: user**
+장애가 나거나 알림이 왔을 때 처리할 담당을 바로 알 수 있다. 
+
+**component: api-server, worker, batch**
+api-server은  배포중 일정수 이상의 pod가 필요하고 응답시간과 응답수로 확장하는데 worker는 큐의 길이로 확장한다. 역할에 따라 확장 기준과 배포 정책이 달라 구분한다.
+
+**framework: spring**
+Spring과 FastAPI 는  준비되는 시간이 다르고 메모리 사용량이  다르기 때문에 프레임워크별로 리소스를 다르게 설정한다.
+
+**resource: cpu , gpu**
+GPU 노드는 비싸고 수가 적기 때문에 GPU가 필요한 AI Pod만 GPU 노드에 배치하고 일반 API Pod가 GPU 노드를 사용하는 것을 막기위한 목적이다.
+
+
+
 ```
 name: user-api
 version: v1.2.1
