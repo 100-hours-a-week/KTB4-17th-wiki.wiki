@@ -15,13 +15,6 @@
 
 ---
 
-
-PL 1. [[EKS 컴퓨팅 방식 선정|EKS 컴퓨팅 방식 선정 (일반 EKS vs EKS Fargate vs EKS AutoMode)]] <br>
-PL 2. [[CNI 선정 및 Ingress 선정|CNI 선정]] <br>
-PL 3. [[Namespace 및 Pod 설계|Namespace 및 Pod 설계]]
-
----
-
 ## 개발
 1.  [[v1의 CICD를 이용한 파이프라인 |1단계. v1의 CICD를 이용한 파이프라인]]
 2.  [[v1의 부하테스트를 통한 한계점 파악 |2단계. v1의 부하테스트를 통한 한계점 파악]]
