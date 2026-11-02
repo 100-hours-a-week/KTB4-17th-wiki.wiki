@@ -40,33 +40,11 @@ EKS Fargate는 EC2 Worker Node를 직접 구성하지 않고,
 Pod마다 격리된 서버리스 컴퓨팅 환경을 자동으로 할당하여
 Worker Node의 프로비저닝 및 운영 부담을 줄일 수 있는 방식이다.
 
-### 미사용 이유 — GPU 워크로드 지원 불가
+### 미사용 이유 —  서비스별  requests/limits 분리해서  여유 자원 공유를 활용하기 위해
+- EKS fargate에서는  guarateed방식으로만 request,limit설정이 가능하다.
+- 인프라 구축에  할당하는 비용은 한정적이기 때문에 사용할 수 있는 자원도 한정적이다. 그런데 모든 서비스를 동일한 request와 limit로 설정해두면 피크 타임에 맞춰서 모든 자원을 할당 해야하기 때문에 동일한 비용을 지불할 때보다 자원을 효율적으로 관리하지 못한다. 
 
-현재 LLM 추론 서버는 RunPod에서 운영하고 있으나 비용 부담이 존재하며,
-보유하고 있는 AWS Credit을 활용하여 향후 AWS 환경으로 이전할 계획이 있다.
-
-하지만 EKS Fargate는 GPU 워크로드를 지원하지 않는다.
-
-따라서 GPU 기반 LLM 추론 서버를 운영하기 위해서는 결국 별도의 EC2 GPU Worker Node를 구성해야 한다.
-
-즉,
-
-EKS Fargate
-→ 일반 애플리케이션 Pod 운영
-
-EC2 GPU Worker Node
-→ LLM 추론 Pod 운영
-
-과 같이 두 종류의 컴퓨팅 환경을 함께 운영해야 한다.
-
-이 경우 Worker Node 운영을 제거한다는 Fargate의 핵심 장점이 감소하며,
-오히려 Fargate와 EC2 Node를 동시에 관리해야 하는 운영 복잡도가 추가된다.
-
-따라서 현재 서비스에서는 **EKS Fargate를 사용하지 않는다.**
-
-> 참고: AWS EKS Fargate 공식 문서  
-> https://docs.aws.amazon.com/ko_kr/eks/latest/userguide/fargate.html
-
+- EX)  온보딩 같은 경우 처음 접속하는 유저만 진행하기 때문에  신규 가입 요청이 많을 때문 자원을 사용하게 설정해  한정된 자원을 효율적으로 사용할 수 있다. 
 ---
 
 ## 3. EKS Auto Mode
