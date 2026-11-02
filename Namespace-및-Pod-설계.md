@@ -151,6 +151,27 @@ Auth API Service | 1cpu, 2mem | 2cpu, 4mem | Burstable
 vLLM Model | 12cpu, 31mem | 12cpu, 31mem | Guaranteed
 
 
+
+### 부하테스트 
+
+```
+[테스트로 사용한 api]
+be : GET /api/v1/users/me/profile
+ai : GET /ai/api/v2/practice?user_id={userId}&limit=20 
+채팅 : GET /api/v1/chat-rooms/{chatRoomId}/messages?size=20
+```
+
+
+대상 | 평균 CPU/최대CPU | 메모리 평균 /최대 | p95 / p99
+-- | -- | -- | --
+백엔드 | 871.54m/1,558.25m | 711.06MB/712.08m | 842.28ms / 986.41ms
+채팅 | 1,261.29 / 1,675.10m | 710.77 / 727.4m | 1,338.32 / 2,335.27ms
+AI | 702.06/ 997.43m | 263.56 / 275.18m | 127.92 / 300.81ms
+
+
+
+
+
 <!-- notionvc: 91dd4000-c97d-49e6-8586-278f33d7b71a -->
 
 
