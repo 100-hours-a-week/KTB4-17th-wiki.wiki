@@ -3,10 +3,16 @@
 
 ## 현재 진행하는 학습 내용
 
-1. 상대방의 채팅에 대해서 모델이 다음 답변을 예측할때 페르소나를 입힌 답변을 생성하는 모델을 학습
+1. 페르소나 태깅, 추출
 
-2. 사용자의 답변에 대한 분석을 하는 모델에서 정확성을 학습
+- 학습 실행
+- 모델 어댑터 저장
+- 토크나이저 저장
+- 데이터 정보와 학습 설정 저장
+- RunPod 저장소 업로드와 완료 표시
 
+
+2. 문장 생성 -시뮬레이션, 연습대화시 문장을 자연스럽게 생성하는 작업.
 
 ## GPU서버,serverless비교 
 
@@ -18,8 +24,6 @@
 - 작업이 어떤 모델로 처리되는지  확인 할 수 있음.  모델에 들어간 입출력을 볼 수 있음.
 - 추론 서버가 실패하면 api호출로 처리됨 (GPU추론 서버 통하는 건 kanana)
 
-<img width="2364" height="1796" alt="image" src="https://github.com/user-attachments/assets/efd7d9e5-7644-4119-85a8-17fbc27853f1" />
-<img width="2364" height="1796" alt="image" src="https://github.com/user-attachments/assets/28b27da0-3bfa-4d21-baf3-0aa8bca2f4d6" />
 
 
 2. DCGM : GPU의 상태를 확인할 수 있음.
