@@ -23,6 +23,7 @@
 
 - 작업이 어떤 모델로 처리되는지  확인 할 수 있음.  모델에 들어간 입출력을 볼 수 있음.
 - 추론 서버가 실패하면 api호출로 처리됨 (GPU추론 서버 통하는 건 kanana)
+<img width="1000" height="400" alt="image" src="https://github.com/user-attachments/assets/2fb76cf0-948c-41a4-a1ad-cb516d94aa8f" />
 
 
 
@@ -59,3 +60,5 @@
 
 
 
+
+!! GPU쪽으로 좀더 알아보기 
