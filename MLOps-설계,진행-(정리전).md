@@ -63,7 +63,7 @@ Bedrock Custom Model Import
 
 ### GPU비교 
 
-- Bedrock Custom Model Import : 
+- Bedrock Custom Model Import 
 - SageMaker 비동기 추론
 
 
