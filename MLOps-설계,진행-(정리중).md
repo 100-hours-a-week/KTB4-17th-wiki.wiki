@@ -82,8 +82,7 @@ CPU가 복잡한 일을 처리하는 작업을 한다면 GPU는 비슷한 계산
 ## 5. MLOps 진행 상황 
 
 
-<img width="1672" height="941" alt="image" src="https://github.com/user-attachments/assets/ac605510-f5f1-4865-979d-f99e07ed98aa" />
-
+<img width="1672" height="941" alt="image" src="https://github.com/user-attachments/assets/b1ded7c1-0610-4fef-b269-a9f3d8ef9c91" />
 
 ### 3-1 학습 서빙 
 
