@@ -26,16 +26,15 @@ CPU가 복잡한 일을 처리하는 작업을 한다면 GPU는 비슷한 계산
 
 
 ## GPU서버,serverless비교 
-Bedrock Custom Model Import
+1. Bedrock Custom Model Import
 - 활성 시간 5분 : 0.28 (5분당)
 - 5분간 호출 없으면 GPU 0대로 줄임.
 
- 
-## SageMaker 
+2. SageMaker 
 - ml.g4dn.xlarge  GPU가 켜진 만큼 과금 : 0.96(시간당)
 - 정책 설정해서 조건에 맞으면 축소
 
-## VM GPU
+3. VM GPU
 - G4dn.xlarge  On-Demand: 0.647(시간당)
 - EC2에 요청해서 사용함
 
