@@ -59,13 +59,18 @@ Bedrock Custom Model Import
 <img width="740" height="435" alt="스크린샷 2026-10-21 오후 1 09 57" src="https://github.com/user-attachments/assets/7cbaa60c-e0cf-441c-8c3a-a8d659ad9007" />
 
 
-### GPU비교 (진행중)
-
-- Bedrock Custom Model Import 
-- SageMaker 비동기 추론
-
 
 ### 추론 서버에 GPU가 필요한 이유 
+
+추론서버가 직접 입력을 읽고 결과를 새로 계산해야함. 있는 답을 찾는게 아니라서  모델 내부에서는 많은 계산이 필요함. 
+ 
+ 현재 사용하는 Kanana 모델(35B)는  35억 개의 숫자로 구성된 모델로  사용자 답변이 들어오면 이 숫자들을 이용해 문장의 의미를 처리하고 어떤 성향 태그를 출력할지 계산함. 
+ 
+CPU가 복잡한 일을 처리하는 작업을 한다면 GPU는 비슷한 계산을 동시에 수행하는 많은 작업을 처리하기 때문에  비슷한 곱셈과 덧셈을 대량으로 반복하는 언어모델과 잘 맞음. 
+ 
+
+
+ 
 
 
 ## 3.MLOps 진행 
