@@ -24,7 +24,7 @@ CPU가 복잡한 일을 처리하는 작업을 한다면 GPU는 비슷한 계산
 
 
 
-## 3. GPU서버,serverless비교  / GPU 산정
+## 3. GPU서버,serverless비교  / GPU 산정 (부하테스트 후 결정)
 
 [비교] 
 1. Bedrock Custom Model Import
@@ -44,7 +44,8 @@ CPU가 복잡한 일을 처리하는 작업을 한다면 GPU는 비슷한 계산
 
 모델 -1 : 
 - 모델 저장 : 7.1GB 
-- 호출당 사용 토큰량 
+- 호출당 사용 토큰량  : 
+
 
 
 ## 4. 모니터링 도구 
@@ -77,6 +78,10 @@ CPU가 복잡한 일을 처리하는 작업을 한다면 GPU는 비슷한 계산
 
 
 ## 5. MLOps 진행 상황 
+
+
+<img width="1672" height="941" alt="image" src="https://github.com/user-attachments/assets/ac605510-f5f1-4865-979d-f99e07ed98aa" />
+
 
 ### 3-1 학습 서빙 
 
